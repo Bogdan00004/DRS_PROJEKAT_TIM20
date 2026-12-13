@@ -1,12 +1,15 @@
 """Profil, slika profila, zahtev za autora (Aleksandar, Issues #7, #10)."""
-from flask import Blueprint, request
+from flask import Blueprint, current_app, request
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.extensions import db
+from app.extensions import db, socketio
+from app.models.role_request import RoleRequest
 from app.models.user import User
+from app.schemas.role_request import RoleRequestSchema
 from app.schemas.user import UpdateProfileSchema, UserSchema
-from app.utils.decorators import current_user, login_required
+from app.sockets.events import SOBA_ADMINA
+from app.utils.decorators import current_user, login_required, role_required
 from app.utils.upload import delete_image, save_image
 
 users_bp = Blueprint("users", __name__)
@@ -14,10 +17,20 @@ users_bp = Blueprint("users", __name__)
 EMAIL_ZAUZET = "Email je već registrovan"
 
 
+def _poslednji_zahtev(user_id):
+    return db.session.scalar(
+        db.select(RoleRequest)
+        .where(RoleRequest.user_id == user_id)
+        .order_by(RoleRequest.created_at.desc(), RoleRequest.id.desc())
+        .limit(1)
+    )
+
+
 def _profil(user):
     podaci = UserSchema().dump(user)
-    # poslednji zahtev za ulogu autora (model RoleRequest dolazi u Issue #10)
-    podaci["role_request"] = None
+    # poslednji zahtev za ulogu autora ili null (profil prikazuje status i dugme)
+    zahtev = _poslednji_zahtev(user.id)
+    podaci["role_request"] = RoleRequestSchema().dump(zahtev) if zahtev else None
     return podaci
 
 
@@ -83,3 +96,43 @@ def upload_avatar():
         raise
     delete_image(stara)  # da se uploads/ ne puni
     return _profil(user)
+
+
+NA_CEKANJU = "Već imate zahtev na čekanju"
+
+
+@users_bp.post("/me/role-request")
+@role_required("PLANINAR")
+def send_role_request():
+    user = current_user()
+    # brza provera; delimicni unique indeks u bazi hvata i dva istovremena zahteva
+    if db.session.scalar(
+        db.select(RoleRequest.id).where(
+            RoleRequest.user_id == user.id, RoleRequest.status == "NA_CEKANJU"
+        )
+    ):
+        return {"error": NA_CEKANJU, "details": {}}, 409
+    zahtev = RoleRequest(user_id=user.id, status="NA_CEKANJU")
+    db.session.add(zahtev)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return {"error": NA_CEKANJU, "details": {}}, 409
+
+    podaci = RoleRequestSchema().dump(zahtev)
+    # tek posle commit-a; ako Redis ne radi, zahtev je ipak sacuvan (admin ga vidi u listi)
+    try:
+        socketio.emit("role_request_new", podaci, to=SOBA_ADMINA)
+    except Exception:
+        current_app.logger.exception("role_request_new nije poslat adminima")
+    return podaci, 201
+
+
+@users_bp.get("/me/role-request")
+@login_required
+def get_role_request():
+    zahtev = _poslednji_zahtev(current_user().id)
+    if zahtev is None:
+        return {"error": "Nemate nijedan zahtev", "details": {}}, 404
+    return RoleRequestSchema().dump(zahtev)
