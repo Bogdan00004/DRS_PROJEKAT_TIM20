@@ -32,6 +32,27 @@ export const datumUProslosti = (v) =>
   : "";
 export const pol = (v) => (v === "MUSKI" || v === "ZENSKI" ? "" : "Izaberite pol.");
 
+// Polja profila: ista za registraciju i izmenu profila (ProfilSchema na serveru)
+export const PRAVILA_PROFILA = {
+  ime: tekst(50),
+  prezime: tekst(50),
+  email,
+  datum_rodjenja: datumUProslosti,
+  pol,
+  drzava: tekst(60),
+  ulica: tekst(100),
+  broj: tekst(10),
+};
+
+// Slike: isto kao save_image na serveru (engine/app/utils/upload.py)
+export const MAKS_SLIKA = 2 * 1024 * 1024;
+export const slika = (fajl) =>
+  !fajl ? "Izaberite sliku."
+  : !["image/jpeg", "image/png"].includes(fajl.type) || !/\.(jpe?g|png)$/i.test(fajl.name)
+    ? "Dozvoljene su samo jpg i png slike."
+  : fajl.size > MAKS_SLIKA ? "Slika je veća od 2 MB."
+  : "";
+
 // Pokrece pravila nad podacima forme; vraca samo polja sa greskom
 export const proveri = (pravila, podaci) =>
   Object.fromEntries(

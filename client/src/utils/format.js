@@ -10,3 +10,5 @@ export const greskePolja = (err) => {
 };
 // Gde korisnik ide posle prijave
 export const pocetnaStrana = (user) => (user?.uloga === "ADMIN" ? "/admin/requests" : "/trails");
+export const NAZIVI_ULOGA = { PLANINAR: "Planinar", AUTOR: "Autor", ADMIN: "Administrator" };
+export const nazivUloge = (uloga) => NAZIVI_ULOGA[uloga] || uloga;

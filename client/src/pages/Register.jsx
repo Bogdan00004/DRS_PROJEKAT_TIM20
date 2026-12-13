@@ -13,17 +13,10 @@ const PRAZNO = {
 };
 
 const PRAVILA = {
-  ime: v.tekst(50),
-  prezime: v.tekst(50),
-  email: v.email,
+  ...v.PRAVILA_PROFILA,
   password: v.lozinka,
   // potvrda lozinke postoji samo na klijentu
   potvrda: (val, p) => (!val ? "Polje je obavezno." : val !== p.password ? "Lozinke se ne poklapaju." : ""),
-  datum_rodjenja: v.datumUProslosti,
-  pol: v.pol,
-  drzava: v.tekst(60),
-  ulica: v.tekst(100),
-  broj: v.tekst(10),
 };
 
 export default function Register() {

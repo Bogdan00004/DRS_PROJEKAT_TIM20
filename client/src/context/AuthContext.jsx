@@ -75,11 +75,14 @@ export function AuthProvider({ children }) {
     return res.data;
   }, []);
 
+  // posle izmene profila ili slike server vraca azuriranog korisnika
+  const updateUser = useCallback((noviPodaci) => setUser(noviPodaci), []);
+
   const hasRole = useCallback((...uloge) => Boolean(user) && uloge.includes(user.uloga), [user]);
 
   const vrednost = useMemo(
-    () => ({ user, token, loading, login, logout, refreshUser, hasRole }),
-    [user, token, loading, login, logout, refreshUser, hasRole]
+    () => ({ user, token, loading, login, logout, refreshUser, updateUser, hasRole }),
+    [user, token, loading, login, logout, refreshUser, updateUser, hasRole]
   );
 
   return <AuthContext.Provider value={vrednost}>{children}</AuthContext.Provider>;
