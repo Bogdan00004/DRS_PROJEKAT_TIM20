@@ -39,8 +39,17 @@ export function AuthProvider({ children }) {
       setLoading(false);
       navigate("/login", { replace: true });
     };
+    // odjava u drugom tabu brise token iz localStorage; ovaj tab se tada odjavi odmah
+    const naPromenu = (e) => {
+      // e.key je null kad se pozove localStorage.clear()
+      if ((e.key === TOKEN_KEY || e.key === null) && !localStorage.getItem(TOKEN_KEY)) naOdjavu();
+    };
     window.addEventListener("drs:logout", naOdjavu);
-    return () => window.removeEventListener("drs:logout", naOdjavu);
+    window.addEventListener("storage", naPromenu);
+    return () => {
+      window.removeEventListener("drs:logout", naOdjavu);
+      window.removeEventListener("storage", naPromenu);
+    };
   }, [ocisti, navigate]);
 
   const login = useCallback(async (email, password) => {
