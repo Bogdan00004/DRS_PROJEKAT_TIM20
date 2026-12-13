@@ -1,0 +1,90 @@
+/* Zajednicki stilovi i boje. Stil pojedinacne stranice ide u NazivStranice.css pored nje. */
+:root {
+  --boja-primarna: #2f6b4f;
+  --boja-primarna-tamna: #234f3b;
+  --boja-pozadina: #f5f7f5;
+  --boja-povrsina: #ffffff;
+  --boja-tekst: #1f2a24;
+  --boja-tekst-sporedni: #5b6b62;
+  --boja-ivica: #d6ded9;
+  --boja-greska: #b3261e;
+  --boja-uspeh: #2e7d32;
+  --radijus: 8px;
+  --senka: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--boja-tekst);
+  background: var(--boja-pozadina);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+a { color: var(--boja-primarna); }
+img { max-width: 100%; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
+.center { text-align: center; padding: 2rem 0; }
+.card {
+  background: var(--boja-povrsina);
+  border: 1px solid var(--boja-ivica);
+  border-radius: var(--radijus);
+  box-shadow: var(--senka);
+  padding: 1.25rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--boja-primarna);
+  border-radius: var(--radijus);
+  background: var(--boja-primarna);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { background: var(--boja-primarna-tamna); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-sporedno { background: transparent; color: var(--boja-primarna); }
+.btn-sporedno:hover { background: #e8efe9; }
+.btn-opasno { background: var(--boja-greska); border-color: var(--boja-greska); }
+
+.polje { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1rem; }
+.polje label { font-weight: 600; font-size: 0.9rem; }
+.polje input, .polje select, .polje textarea {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--boja-ivica);
+  border-radius: var(--radijus);
+  font: inherit;
+  background: #fff;
+}
+.polje.ima-gresku input, .polje.ima-gresku select, .polje.ima-gresku textarea { border-color: var(--boja-greska); }
+.greska-polja { color: var(--boja-greska); font-size: 0.85rem; }
+.poruka-greske {
+  color: var(--boja-greska);
+  background: #fdecea;
+  border-radius: var(--radijus);
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 1rem;
+}
+.poruka-uspeha {
+  color: var(--boja-uspeh);
+  background: #e8f5e9;
+  border-radius: var(--radijus);
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.modal-pozadina {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal { width: min(480px, 92vw); }
+.modal h2 { margin-top: 0; }
+.modal-dugmad { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }

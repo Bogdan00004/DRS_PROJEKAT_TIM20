@@ -1,0 +1,35 @@
+# Privremeni compose za lokalni razvoj: samo db i redis.
+# Engine, worker, storm_checker i client dodaje Mladen (Docker deo).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: drs
+      POSTGRES_PASSWORD: drs
+      POSTGRES_DB: drs
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drs -d drs"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # Napomena za engine servis (Mladen): slike moraju biti na volume-u,
+  # inace nestaju pri ponovnom build-u:
+  #   engine:
+  #     env_file: .env
+  #     environment:
+  #       UPLOAD_FOLDER: /app/uploads
+  #     volumes: [uploads:/app/uploads]
+
+volumes:
+  pgdata:
+  uploads:
