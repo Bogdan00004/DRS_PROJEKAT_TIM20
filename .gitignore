@@ -1,0 +1,20 @@
+# Tajne
+.env
+*.env.local
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+dist/
+
+# Otpremljeni fajlovi
+engine/uploads/
+
+# Editor
+.vscode/
+.idea/
