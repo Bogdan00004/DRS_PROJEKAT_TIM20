@@ -1,0 +1,21 @@
+.navbar {
+  background: var(--boja-povrsina);
+  border-bottom: 1px solid var(--boja-ivica);
+  box-shadow: var(--senka);
+}
+.navbar-sadrzaj {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.navbar-logo { font-weight: 700; font-size: 1.1rem; text-decoration: none; color: var(--boja-primarna); }
+.navbar-linkovi, .navbar-desno { display: flex; align-items: center; gap: 1rem; }
+.navbar-desno { margin-left: auto; }
+.navbar a:not(.btn) { text-decoration: none; color: var(--boja-tekst-sporedni); }
+.navbar a.active:not(.btn) { color: var(--boja-primarna); font-weight: 600; }
+.navbar-profil { display: flex; align-items: center; gap: 0.4rem; }
+.navbar-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
