@@ -8,3 +8,5 @@ export const greskePolja = (err) => {
   const d = err.response?.data?.details || {};
   return Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v[0] : String(v)]));
 };
+// Gde korisnik ide posle prijave
+export const pocetnaStrana = (user) => (user?.uloga === "ADMIN" ? "/admin/requests" : "/trails");

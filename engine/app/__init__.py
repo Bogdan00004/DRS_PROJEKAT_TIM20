@@ -16,6 +16,7 @@ from werkzeug.exceptions import HTTPException  # noqa: E402
 
 from app.config import DEV_JWT_SECRET, Config  # noqa: E402
 from app.extensions import cors, db, jwt, migrate, socketio  # noqa: E402
+from app.utils.tokeni import je_opozvan  # noqa: E402
 
 
 PORUKE_GRESAKA = {
@@ -57,7 +58,7 @@ def create_app(za_worker=False, config_class=Config):
 
     _registruj_blueprintove(app)
     _registruj_greske(app)
-    _registruj_jwt_greske()
+    _registruj_jwt()
 
     return app
 
@@ -101,7 +102,13 @@ def _registruj_greske(app):
         return greska("Greška na serveru", 500)
 
 
-def _registruj_jwt_greske():
+def _registruj_jwt():
+    # Odjava (Issue #6): token ciji je jti na crnoj listi u Redis-u vise ne vazi.
+    # Poziva se za svaku zasticenu rutu; ako Redis ne radi, zahtev pada (500), token ne prolazi.
+    @jwt.token_in_blocklist_loader
+    def na_crnoj_listi(_header, payload):
+        return je_opozvan(payload["jti"])
+
     @jwt.unauthorized_loader
     def bez_tokena(reason):
         return greska("Potrebna je prijava", 401, {"token": reason})
