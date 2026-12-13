@@ -18,6 +18,17 @@ from app.config import DEV_JWT_SECRET, Config  # noqa: E402
 from app.extensions import cors, db, jwt, migrate, socketio  # noqa: E402
 
 
+PORUKE_GRESAKA = {
+    400: "Neispravan zahtev",
+    401: "Potrebna je prijava",
+    403: "Nemate pravo pristupa",
+    404: "Resurs nije pronađen",
+    405: "Metod nije dozvoljen",
+    409: "Konflikt sa postojećim podacima",
+    413: "Fajl je prevelik (najviše 2 MB)",
+}
+
+
 def greska(poruka, status, details=None):
     """Jedinstven format greske za ceo API: {"error": "...", "details": {...}}."""
     return {"error": poruka, "details": details or {}}, status
@@ -73,26 +84,15 @@ def _registruj_greske(app):
     def validation_error(err):
         return greska("Neispravni podaci", 400, err.messages)
 
-    @app.errorhandler(400)
-    def bad_request(_err):
-        # npr. telo zahteva nije ispravan JSON
-        return greska("Neispravan zahtev", 400)
-
-    @app.errorhandler(404)
-    def not_found(_err):
-        return greska("Resurs nije pronađen", 404)
-
-    @app.errorhandler(405)
-    def method_not_allowed(_err):
-        return greska("Metod nije dozvoljen", 405)
-
-    @app.errorhandler(413)
-    def too_large(_err):
-        return greska("Fajl je prevelik (najviše 2 MB)", 413)
-
     @app.errorhandler(HTTPException)
     def http_error(err):
-        return greska(err.description or err.name, err.code)
+        # abort(403, "poruka") zadrzava svoju poruku; podrazumevani engleski tekst
+        # iz Werkzeug-a (npr. neispravan JSON u telu, nepostojeca ruta) menja se srpskim
+        if err.description and err.description != type(err).description:
+            poruka = err.description
+        else:
+            poruka = PORUKE_GRESAKA.get(err.code, err.name)
+        return greska(poruka, err.code)
 
     @app.errorhandler(Exception)
     def server_error(err):
