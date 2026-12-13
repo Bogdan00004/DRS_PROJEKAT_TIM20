@@ -82,6 +82,32 @@ class RegisterSchema(ProfilSchema):
     )
 
 
+class LoginSchema(BaseSchema):
+    """Prijava: samo obavezna polja. Pravila lozinke se ovde ne proveravaju,
+    jer bi odgovor 400 otkrio pravila i ne bi se brojao kao neuspesan pokusaj."""
+
+    email = fields.String(
+        required=True,
+        error_messages=OBAVEZNO,
+        validate=[
+            validate.Length(min=1, error="Polje je obavezno."),
+            validate.Length(max=120, error="Unesite ispravan email."),
+        ],
+    )
+    password = fields.String(
+        required=True,
+        load_only=True,
+        error_messages=OBAVEZNO,
+        validate=validate.Length(min=1, error="Polje je obavezno."),
+    )
+
+    @pre_load
+    def ocisti(self, data, **kwargs):
+        if isinstance(data, dict) and isinstance(data.get("email"), str):
+            data = {**data, "email": data["email"].strip().lower()}
+        return data
+
+
 class UserSchema(BaseSchema):
     """Samo za izlaz. Nikad ne sadrzi password_hash."""
 
