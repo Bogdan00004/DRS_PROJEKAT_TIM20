@@ -41,3 +41,9 @@
 @media (max-width: 520px) {
   .profil-forma .red-dva, .profil-forma .red-ulica { grid-template-columns: 1fr; }
 }
+
+.profil-zahtev { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--boja-ivica); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.profil-zahtev h2 { margin: 0; }
+.zahtev-status { margin: 0; padding: 0.4rem 0.6rem; border-radius: var(--radijus); font-size: 0.9rem; }
+.zahtev-status.na-cekanju { background: #fff8e1; color: #8a6100; }
+.zahtev-status.odbijen { background: #fdecea; color: var(--boja-greska); }

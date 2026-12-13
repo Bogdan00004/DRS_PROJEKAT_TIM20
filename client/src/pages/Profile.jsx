@@ -1,8 +1,9 @@
 // Vlasnik: Aleksandar
 import { useEffect, useRef, useState } from "react";
-import { updateMe, uploadAvatar } from "../api/users";
+import { sendRoleRequest, updateMe, uploadAvatar } from "../api/users";
 import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
+import { useSocket } from "../context/SocketContext";
 import { formatDatum, greskePolja, imgUrl, nazivUloge, porukaGreske } from "../utils/format";
 import * as v from "../utils/validators";
 import "./Profile.css";
@@ -22,6 +23,63 @@ const pravilaLozinke = (l) =>
         potvrda: (val, p) =>
           !val ? "Polje je obavezno." : val !== p.nova_lozinka ? "Lozinke se ne poklapaju." : "",
       };
+
+// Zahtev za ulogu autora (Issue #10): dugme samo za PLANINAR-a bez zahteva na cekanju
+function ZahtevZaAutora({ user, refreshUser, updateUser }) {
+  const socket = useSocket();
+  const [salje, setSalje] = useState(false);
+  const [greska, setGreska] = useState("");
+  const zahtev = user.role_request;
+
+  // odluka admina (Issue #12) stize dogadjajem; nova uloga se vidi bez osvezavanja
+  useEffect(() => {
+    if (!socket) return;
+    const naOdluku = () => refreshUser().catch(() => {});
+    socket.on("role_request_decided", naOdluku);
+    return () => socket.off("role_request_decided", naOdluku);
+  }, [socket, refreshUser]);
+
+  if (user.uloga !== "PLANINAR") return null;
+
+  const posalji = async () => {
+    setSalje(true);
+    setGreska("");
+    try {
+      const res = await sendRoleRequest();
+      updateUser({ ...user, role_request: res.data });
+    } catch (err) {
+      setGreska(porukaGreske(err));
+      // 409 ili 403: stanje na serveru je drugacije, osvezi profil
+      if ([403, 409].includes(err.response?.status)) refreshUser().catch(() => {});
+    } finally {
+      setSalje(false);
+    }
+  };
+
+  return (
+    <div className="profil-zahtev">
+      <h2>Uloga autora</h2>
+      {zahtev?.status === "NA_CEKANJU" ? (
+        <p className="zahtev-status na-cekanju" role="status">
+          Zahtev je na čekanju (poslat {formatDatum(zahtev.created_at)}).
+        </p>
+      ) : (
+        <>
+          {zahtev?.status === "ODBIJEN" && (
+            <p className="zahtev-status odbijen">
+              Prethodni zahtev je odbijen{zahtev.razlog ? `: ${zahtev.razlog}` : "."}
+            </p>
+          )}
+          <p className="profil-sporedno">Autori mogu da objavljuju nove staze.</p>
+          <button type="button" className="btn" onClick={posalji} disabled={salje}>
+            {salje ? "Slanje..." : "Postani autor"}
+          </button>
+        </>
+      )}
+      {greska && <span className="greska-polja">{greska}</span>}
+    </div>
+  );
+}
 
 export default function Profile() {
   const { user, refreshUser, updateUser } = useAuth();
@@ -184,7 +242,7 @@ export default function Profile() {
             {greskaSlike && <span className="greska-polja">{greskaSlike}</span>}
             <p className="profil-sporedno">JPG ili PNG, najviše 2 MB.</p>
           </div>
-          {/* Dugme „Postani autor" i status zahteva: Issue #10 */}
+          <ZahtevZaAutora user={user} refreshUser={refreshUser} updateUser={updateUser} />
         </aside>
 
         <form className="card profil-forma" onSubmit={sacuvaj} noValidate>
