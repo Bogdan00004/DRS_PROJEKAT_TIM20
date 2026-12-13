@@ -18,18 +18,6 @@
 .profil-slika-izbor { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin-top: 1rem; }
 .profil-slika-dugmad { display: flex; gap: 0.5rem; }
 
-.oznaka-uloge {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  background: #e8efe9;
-  color: var(--boja-primarna);
-}
-.oznaka-uloge.uloga-autor { background: #fff3e0; color: #a65c00; }
-.oznaka-uloge.uloga-admin { background: #e8eaf6; color: #303f9f; }
-
 .profil-forma h2:not(:first-child) { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--boja-ivica); }
 .profil-forma .napomena { margin: -0.5rem 0 1rem; }
 .profil-forma .red-dva { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
