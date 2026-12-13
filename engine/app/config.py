@@ -5,6 +5,10 @@ from datetime import timedelta
 ENGINE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
+# Samo za lokalni razvoj; u .env (i u Docker-u) mora biti pravi nasumicni kljuc.
+DEV_JWT_SECRET = "dev-secret-promeni-me"
+
+
 def _int(name, default):
     return int(os.getenv(name, default))
 
@@ -26,7 +30,7 @@ class Config:
     REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
     # JWT
-    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-secret-promeni-me")
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY") or DEV_JWT_SECRET
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=_int("JWT_ACCESS_MINUTES", 60))
 
     # Klijent (CORS i Socket.IO dozvoljavaju samo ovaj origin)

@@ -14,7 +14,7 @@ from flask import Flask  # noqa: E402
 from marshmallow import ValidationError  # noqa: E402
 from werkzeug.exceptions import HTTPException  # noqa: E402
 
-from app.config import Config  # noqa: E402
+from app.config import DEV_JWT_SECRET, Config  # noqa: E402
 from app.extensions import cors, db, jwt, migrate, socketio  # noqa: E402
 
 
@@ -26,6 +26,8 @@ def greska(poruka, status, details=None):
 def create_app(za_worker=False, config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    if app.config["JWT_SECRET_KEY"] == DEV_JWT_SECRET:
+        app.logger.warning("JWT_SECRET_KEY nije postavljen u .env, koristi se razvojni kljuc")
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -71,9 +73,14 @@ def _registruj_greske(app):
     def validation_error(err):
         return greska("Neispravni podaci", 400, err.messages)
 
+    @app.errorhandler(400)
+    def bad_request(_err):
+        # npr. telo zahteva nije ispravan JSON
+        return greska("Neispravan zahtev", 400)
+
     @app.errorhandler(404)
     def not_found(_err):
-        return greska("Resurs nije pronadjen", 404)
+        return greska("Resurs nije pronađen", 404)
 
     @app.errorhandler(405)
     def method_not_allowed(_err):
@@ -81,7 +88,7 @@ def _registruj_greske(app):
 
     @app.errorhandler(413)
     def too_large(_err):
-        return greska("Fajl je prevelik (najvise 2 MB)", 413)
+        return greska("Fajl je prevelik (najviše 2 MB)", 413)
 
     @app.errorhandler(HTTPException)
     def http_error(err):
@@ -91,7 +98,7 @@ def _registruj_greske(app):
     def server_error(err):
         app.logger.exception(err)
         db.session.rollback()
-        return greska("Greska na serveru", 500)
+        return greska("Greška na serveru", 500)
 
 
 def _registruj_jwt_greske():
