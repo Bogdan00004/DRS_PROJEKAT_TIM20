@@ -82,6 +82,14 @@ class RegisterSchema(ProfilSchema):
     )
 
 
+class UpdateProfileSchema(ProfilSchema):
+    """Izmena profila: ista polja kao registracija, bez password. Lozinka se menja
+    samo uz stara_lozinka i nova_lozinka zajedno (proverava ruta)."""
+
+    stara_lozinka = fields.String(load_only=True, error_messages=OBAVEZNO)
+    nova_lozinka = fields.String(load_only=True, error_messages=OBAVEZNO, validate=proveri_lozinku)
+
+
 class LoginSchema(BaseSchema):
     """Prijava: samo obavezna polja. Pravila lozinke se ovde ne proveravaju,
     jer bi odgovor 400 otkrio pravila i ne bi se brojao kao neuspesan pokusaj."""

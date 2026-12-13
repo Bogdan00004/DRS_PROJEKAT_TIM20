@@ -67,6 +67,7 @@ def _registruj_blueprintove(app):
     from app.routes.admin import admin_bp
     from app.routes.auth import auth_bp
     from app.routes.health import health_bp
+    from app.routes.uploads import uploads_bp
     from app.routes.users import users_bp
 
     # Svaki clan tima dodaje svoj blueprint u ovu listu.
@@ -75,6 +76,7 @@ def _registruj_blueprintove(app):
         (auth_bp, "/api/auth"),
         (users_bp, "/api/users"),
         (admin_bp, "/api/admin"),
+        (uploads_bp, "/uploads"),
     ]
     for bp, prefix in blueprints:
         app.register_blueprint(bp, url_prefix=prefix)
