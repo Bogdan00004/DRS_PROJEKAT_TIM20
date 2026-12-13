@@ -2,13 +2,14 @@
 import math
 
 from flask import Blueprint, request
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, get_jwt, jwt_required
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db, redis_client
 from app.models.user import User
 from app.schemas.user import LoginSchema, RegisterSchema, UserSchema
+from app.utils.tokeni import opozovi
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -106,3 +107,10 @@ def login():
     redis_client.delete(_kljuc_pokusaja(email))
     token = create_access_token(identity=str(user.id), additional_claims={"role": user.uloga})
     return {"token": token, "user": UserSchema().dump(user)}
+
+
+@auth_bp.post("/logout")
+@jwt_required()
+def logout():
+    opozovi(get_jwt())
+    return {"message": "Uspešno ste se odjavili."}, 200
