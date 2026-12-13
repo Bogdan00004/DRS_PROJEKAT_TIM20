@@ -2,4 +2,6 @@
 
 Model User (tabela "users", jer je "user" rezervisana rec u PostgreSQL-u): Issue #3.
 RoleRequest: Issue #10. Ostali clanovi tima dodaju svoje uvoze ispod.
+FK ka korisniku: db.ForeignKey("users.id", ondelete="CASCADE").
 """
+from app.models.user import User  # noqa: F401
