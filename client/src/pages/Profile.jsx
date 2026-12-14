@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { sendRoleRequest, updateMe, uploadAvatar } from "../api/users";
 import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
-import { useSocket } from "../context/SocketContext";
 import { formatDatum, greskePolja, imgUrl, nazivUloge, porukaGreske } from "../utils/format";
 import * as v from "../utils/validators";
 import "./Profile.css";
@@ -25,19 +24,12 @@ const pravilaLozinke = (l) =>
       };
 
 // Zahtev za ulogu autora (Issue #10): dugme samo za PLANINAR-a bez zahteva na cekanju
+// Odluka admina (Issue #12) stize dogadjajem role_request_decided; SocketContext tada
+// osvezi korisnika, pa se status i nova uloga vide bez osvezavanja stranice.
 function ZahtevZaAutora({ user, refreshUser, updateUser }) {
-  const socket = useSocket();
   const [salje, setSalje] = useState(false);
   const [greska, setGreska] = useState("");
   const zahtev = user.role_request;
-
-  // odluka admina (Issue #12) stize dogadjajem; nova uloga se vidi bez osvezavanja
-  useEffect(() => {
-    if (!socket) return;
-    const naOdluku = () => refreshUser().catch(() => {});
-    socket.on("role_request_decided", naOdluku);
-    return () => socket.off("role_request_decided", naOdluku);
-  }, [socket, refreshUser]);
 
   if (user.uloga !== "PLANINAR") return null;
 

@@ -11,7 +11,7 @@ const PONOVO_POSLE_MS = 5000;
 
 // Pravilo: ko slusa dogadjaj, u useEffect radi socket.on(...) i u cleanup-u socket.off(...)
 export function SocketProvider({ children }) {
-  const { token } = useAuth();
+  const { token, refreshUser } = useAuth();
   const [socket, setSocket] = useState(null);
 
   useEffect(() => {
@@ -32,13 +32,17 @@ export function SocketProvider({ children }) {
       }
     });
 
+    // odluka admina o zahtevu za autora (Issue #12): nova uloga i status se vide odmah,
+    // na bilo kojoj stranici (npr. link "Nova staza" u meniju)
+    s.on("role_request_decided", () => refreshUser().catch(() => {}));
+
     setSocket(s);
     return () => {
       clearTimeout(tajmer);
       s.disconnect();
       setSocket(null);
     };
-  }, [token]);
+  }, [token, refreshUser]);
 
   return <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>;
 }

@@ -1,0 +1,11 @@
+.admin-zahtevi h1 { margin-top: 0; margin-bottom: 0.25rem; }
+.admin-zahtevi-filter { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
+.admin-zahtevi-dugmad { display: inline-flex; gap: 0.5rem; }
+.admin-razlog { max-width: 260px; overflow: hidden; text-overflow: ellipsis; font-size: 0.85rem; color: var(--boja-tekst-sporedni); }
+
+.oznaka-statusa { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.status-na_cekanju { background: #fff8e1; color: #8a6100; }
+.status-odobren { background: #e8f5e9; color: var(--boja-uspeh); }
+.status-odbijen { background: #fdecea; color: var(--boja-greska); }
+
+.admin-zahtevi .polje textarea { resize: vertical; }

@@ -49,6 +49,7 @@ img { max-width: 100%; }
 .btn-sporedno { background: transparent; color: var(--boja-primarna); }
 .btn-sporedno:hover { background: #e8efe9; }
 .btn-opasno { background: var(--boja-greska); border-color: var(--boja-greska); }
+.btn-opasno:hover { background: #8c1d17; border-color: #8c1d17; }
 
 .polje { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1rem; }
 .polje label { font-weight: 600; font-size: 0.9rem; }
