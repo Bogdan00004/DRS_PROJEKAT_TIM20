@@ -39,10 +39,14 @@ export function AuthProvider({ children }) {
       setLoading(false);
       navigate("/login", { replace: true });
     };
-    // odjava u drugom tabu brise token iz localStorage; ovaj tab se tada odjavi odmah
+    // odjava u drugom tabu brise token iz localStorage; ovaj tab se tada odjavi odmah.
+    // Posle promene lozinke drugi tab upise nov token; ovaj tab ga preuzima (i socket)
     const naPromenu = (e) => {
       // e.key je null kad se pozove localStorage.clear()
-      if ((e.key === TOKEN_KEY || e.key === null) && !localStorage.getItem(TOKEN_KEY)) naOdjavu();
+      if (e.key !== TOKEN_KEY && e.key !== null) return;
+      const novi = localStorage.getItem(TOKEN_KEY);
+      if (!novi) naOdjavu();
+      else setToken(novi);
     };
     window.addEventListener("drs:logout", naOdjavu);
     window.addEventListener("storage", naPromenu);
@@ -78,11 +82,17 @@ export function AuthProvider({ children }) {
   // posle izmene profila ili slike server vraca azuriranog korisnika
   const updateUser = useCallback((noviPodaci) => setUser(noviPodaci), []);
 
+  // posle promene lozinke server opoziva stare tokene i vraca nov
+  const zameniToken = useCallback((novi) => {
+    localStorage.setItem(TOKEN_KEY, novi);
+    setToken(novi);
+  }, []);
+
   const hasRole = useCallback((...uloge) => Boolean(user) && uloge.includes(user.uloga), [user]);
 
   const vrednost = useMemo(
-    () => ({ user, token, loading, login, logout, refreshUser, updateUser, hasRole }),
-    [user, token, loading, login, logout, refreshUser, updateUser, hasRole]
+    () => ({ user, token, loading, login, logout, refreshUser, updateUser, zameniToken, hasRole }),
+    [user, token, loading, login, logout, refreshUser, updateUser, zameniToken, hasRole]
   );
 
   return <AuthContext.Provider value={vrednost}>{children}</AuthContext.Provider>;

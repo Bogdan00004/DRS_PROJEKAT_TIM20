@@ -105,11 +105,11 @@ def _registruj_greske(app):
 
 
 def _registruj_jwt():
-    # Odjava (Issue #6): token ciji je jti na crnoj listi u Redis-u vise ne vazi.
+    # Odjava (Issue #6) i promena lozinke: opozvan token u Redis-u vise ne vazi.
     # Poziva se za svaku zasticenu rutu; ako Redis ne radi, zahtev pada (500), token ne prolazi.
     @jwt.token_in_blocklist_loader
     def na_crnoj_listi(_header, payload):
-        return je_opozvan(payload["jti"])
+        return je_opozvan(payload)
 
     @jwt.unauthorized_loader
     def bez_tokena(reason):

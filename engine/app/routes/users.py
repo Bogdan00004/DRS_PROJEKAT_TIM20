@@ -1,5 +1,6 @@
 """Profil, slika profila, zahtev za autora (Aleksandar, Issues #7, #10)."""
 from flask import Blueprint, current_app, request
+from flask_jwt_extended import create_access_token
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -10,6 +11,7 @@ from app.schemas.role_request import RoleRequestSchema
 from app.schemas.user import UpdateProfileSchema, UserSchema
 from app.sockets.events import SOBA_ADMINA
 from app.utils.decorators import current_user, login_required, role_required
+from app.utils.tokeni import opozovi_sve_tokene
 from app.utils.upload import delete_image, save_image
 
 users_bp = Blueprint("users", __name__)
@@ -64,6 +66,7 @@ def update_me():
         if not check_password_hash(user.password_hash, stara):
             return _neispravno({"stara_lozinka": ["Stara lozinka nije tačna."]})
         user.password_hash = generate_password_hash(nova)
+    lozinka_promenjena = bool(stara and nova)
 
     if podaci["email"] != user.email and db.session.scalar(
         db.select(User.id).where(User.email == podaci["email"])
@@ -78,7 +81,16 @@ def update_me():
     except IntegrityError:
         db.session.rollback()
         return _email_zauzet()
-    return _profil(user)
+
+    odgovor = _profil(user)
+    if lozinka_promenjena:
+        # stari tokeni (i ukraden, i u drugom pregledacu) prestaju da vaze; ovaj pregledac
+        # dobija nov token u odgovoru i ostaje prijavljen
+        opozovi_sve_tokene(user.id)
+        odgovor["token"] = create_access_token(
+            identity=str(user.id), additional_claims={"role": user.uloga}
+        )
+    return odgovor
 
 
 @users_bp.post("/me/avatar")

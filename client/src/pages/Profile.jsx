@@ -74,7 +74,7 @@ function ZahtevZaAutora({ user, refreshUser, updateUser }) {
 }
 
 export default function Profile() {
-  const { user, refreshUser, updateUser } = useAuth();
+  const { user, refreshUser, updateUser, zameniToken } = useAuth();
   const [podaci, setPodaci] = useState(() => izKorisnika(user));
   const [lozinke, setLozinke] = useState(PRAZNE_LOZINKE);
   const [greske, setGreske] = useState({});
@@ -122,13 +122,17 @@ export default function Profile() {
     }
     setSalje(true);
     try {
-      const res = await updateMe(zaServer);
-      updateUser(res.data);
-      setPodaci(izKorisnika(res.data));
+      const { token: noviToken, ...profil } = (await updateMe(zaServer)).data;
+      // promena lozinke: stari tokeni vise ne vaze, ovaj tab nastavlja sa novim
+      if (noviToken) zameniToken(noviToken);
+      updateUser(profil);
+      setPodaci(izKorisnika(profil));
       setLozinke(PRAZNE_LOZINKE);
       setPoruka({
         tip: "uspeh",
-        tekst: zaServer.nova_lozinka ? "Profil i lozinka su sačuvani." : "Profil je sačuvan.",
+        tekst: zaServer.nova_lozinka
+          ? "Profil i lozinka su sačuvani. Ostali uređaji su odjavljeni."
+          : "Profil je sačuvan.",
       });
     } catch (err) {
       const poljaSaGreskom = greskePolja(err);

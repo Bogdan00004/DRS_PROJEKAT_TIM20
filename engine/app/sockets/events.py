@@ -32,7 +32,7 @@ def _proveri_token(token):
         raise ConnectionRefusedError("Neispravan ili istekao token")
     if podaci.get("type") != "access":
         raise ConnectionRefusedError("Neispravan ili istekao token")
-    if je_opozvan(podaci["jti"]):
+    if je_opozvan(podaci):
         raise ConnectionRefusedError("Token je opozvan")
     try:
         user = db.session.get(User, int(podaci["sub"]))
