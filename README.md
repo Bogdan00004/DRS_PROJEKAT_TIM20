@@ -67,3 +67,71 @@ Pregled: `docker compose exec redis redis-cli`, pa npr. `TTL login_block:demo@dr
 ### WebSocket
 
 Klijent se povezuje sa `io(API_URL, { auth: { token } })`. Bez tokena, sa neispravnim, isteklim ili opozvanim tokenom veza se odbija. Svaki korisnik je u sobi `user_<id>`, a admin i u sobi `admins`.
+
+## Staze (backend)
+
+Posle preuzimanja izmena pokrenuti `flask db upgrade` iz foldera `engine`.
+Modeli su `Trail`, `TrailStep`, `Rating`, `Favorite` i `Comment`.
+Veze ka korisniku koriste tabelu `users`; brisanje korisnika ili staze kaskadno briše povezane zapise.
+
+| Metod | Ruta | Namena |
+|---|---|---|
+| GET | `/api/trails/options` | Dozvoljeni tipovi i težine |
+| GET | `/api/trails` | Javna lista: `masiv`, `tezina`, `q`, `page`, `per_page` (12, najviše 100) |
+| GET | `/api/trails/<id>` | Detalji, deonice, autor, prosek ocena i broj omiljenih |
+| POST | `/api/trails` | Nova staza, samo AUTOR |
+| PUT | `/api/trails/<id>` | Zamena podataka i deonica, samo autor te staze |
+| DELETE | `/api/trails/<id>` | Brisanje, samo autor te staze |
+| POST | `/api/trails/<id>/image` | Slika kao `multipart/form-data`, polje `slika` |
+
+POST i PUT primaju isti JSON. Vreme je ukupan broj minuta. Tip i težina su vrednosti
+iz `/options`, a redosled deonica određuje njihov redosled u nizu `koraci`:
+
+```json
+{
+  "naziv": "Midžor sa Babinog zuba",
+  "masiv": "Stara planina",
+  "tip": "USPON_NA_VRH",
+  "duzina_km": 16.5,
+  "uspon_m": 700,
+  "najvisa_tacka_m": 2169,
+  "vrh_lat": 43.3947,
+  "vrh_lon": 22.6772,
+  "sezona": "Leto",
+  "doba_dana": "Jutro",
+  "trajanje_min": 300,
+  "tezina": "SREDNJA",
+  "velicina_grupe": 4,
+  "oprema": "Cipele, voda",
+  "markirana": true,
+  "izvor_vode": false,
+  "planinarski_dom": false,
+  "pogodno_za_decu": false,
+  "kucni_ljubimci": false,
+  "koraci": [{"opis": "Polazak sa Babinog zuba"}, {"opis": "Uspon do vrha"}]
+}
+```
+
+Lista vraća `items`, `total`, `page` i `pages`. Detalji dodatno vraćaju `moja_ocena`
+i `omiljena` kada je poslat token. Bez ocena je `prosecna_ocena: null`.
+Za autora se javno vraćaju samo ID, ime, prezime i slika.
+
+Promene staze i slike brišu `cache:popular_trails` i `cache:top_authors`.
+Izmena koordinata briše prognozu i rezervnu kopiju za stare koordinate.
+Kada budu dodati `cache_service.invalidate_trail_caches()` i
+`weather_service.invalidate_weather(lat, lon)`, koriste se te funkcije.
+Do tada se brišu dogovoreni Redis ključevi direktno.
+
+React stranice i API za ocene, omiljene i komentare dolaze u sledećim izmenama.
+
+### Provera API-ja za staze
+
+Testovi koriste PostgreSQL i Redis. U zadatoj bazi naprave privremenu šemu koju na
+kraju obrišu. Za Redis koristiti poseban broj baze, jer se proverava invalidacija keša.
+Primer za lokalne servise i aktiviran venv, iz foldera `engine`:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql://drs:drs@localhost:5432/drs"
+$env:TEST_REDIS_URL = "redis://localhost:6379/15"
+python -m unittest discover -s tests -v
+```
