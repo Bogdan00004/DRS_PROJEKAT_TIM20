@@ -122,7 +122,27 @@ Kada budu dodati `cache_service.invalidate_trail_caches()` i
 `weather_service.invalidate_weather(lat, lon)`, koriste se te funkcije.
 Do tada se brišu dogovoreni Redis ključevi direktno.
 
-React stranice i API za ocene, omiljene i komentare dolaze u sledećim izmenama.
+API za ocene, omiljene i komentare dolazi u sledećoj izmeni.
+
+### Stranice staza
+
+- `/trails`: kartice, pretraga po nazivu, filteri po masivu i težini i paginacija.
+  Filteri su u adresi, pa se čuvaju pri osvežavanju i povratku sa detalja.
+- `/trails/<id>`: podaci staze, oprema, oznake, deonice i slika. Autor vidi dugmad
+  za izmenu i brisanje; brisanje traži potvrdu.
+- `/trails/new` i `/trails/<id>/edit`: zajednička forma sa validacijom, dodavanjem,
+  uklanjanjem i promenom redosleda deonica. Sati i minuti se šalju kao ukupan broj minuta.
+- Slika je JPG ili PNG do 2 MB. Ako podaci prođu, a slika ne, ponovni pokušaj ažurira
+  već napravljenu stazu. Pri izmeni se postojeća slika čuva ako nije izabrana nova.
+
+Provera klijenta, iz foldera `client`:
+
+```powershell
+npm ci
+npm test
+npm run lint
+npm run build
+```
 
 ### Provera API-ja za staze
 

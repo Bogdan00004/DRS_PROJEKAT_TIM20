@@ -1,0 +1,277 @@
+.staze h1,
+.staza-detalji h1,
+.staza-forma h1 {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+.staze-zaglavlje {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+.staze-zaglavlje p {
+  margin: 0 0 0.3rem;
+}
+.staze-zaglavlje > .btn {
+  flex-shrink: 0;
+}
+.staza-sporedno {
+  color: var(--boja-tekst-sporedni);
+  font-size: 0.9rem;
+}
+.staze-filteri {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.8fr;
+  gap: 0 1rem;
+  margin-bottom: 1.5rem;
+}
+.staze-filteri .polje {
+  min-width: 0;
+}
+.staze-filter-dugmad {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+}
+.staze-mreza {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.staza-kartica {
+  padding: 0;
+  overflow: hidden;
+}
+.staza-kartica > a {
+  display: block;
+}
+.staza-slika {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  background: #e0e9e2;
+}
+.staza-bez-slike {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--boja-tekst-sporedni);
+  background: linear-gradient(150deg, #edf2ed, #d9e5dc);
+}
+.staza-kartica-sadrzaj {
+  padding: 1rem;
+}
+.staza-kartica-sadrzaj > p {
+  margin: 0.5rem 0;
+}
+.staza-kartica h2 {
+  font-size: 1.15rem;
+  line-height: 1.4;
+  margin: 0.4rem 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+.staza-kartica h2 a {
+  text-decoration: none;
+}
+.staza-kartica h2 a:hover {
+  text-decoration: underline;
+}
+.staza-oznaka {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  background: #e8efe9;
+  color: #234f3b;
+}
+.tezina-srednja {
+  background: #fff2d4;
+  color: #785307;
+}
+.tezina-zahtevna {
+  background: #fbe4df;
+  color: #8b2c20;
+}
+.staza-kratko {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin: 1rem 0;
+}
+.staza-kratko dt {
+  font-size: 0.8rem;
+  color: var(--boja-tekst-sporedni);
+}
+.staza-kratko dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.staza-ocena {
+  font-size: 0.9rem;
+}
+.staze-strane {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.staza-dugmad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.staza-detalji .staze-zaglavlje {
+  align-items: flex-start;
+}
+.staza-naslovna {
+  height: clamp(220px, 36vw, 420px);
+  border-radius: var(--radijus);
+}
+.staza-info-red {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.25rem;
+  padding: 1.25rem 0;
+}
+.staza-odeljak {
+  margin-bottom: 1.25rem;
+}
+.staza-odeljak h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+.staza-podaci {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 0;
+}
+.staza-podaci dt {
+  font-size: 0.9rem;
+  color: var(--boja-tekst-sporedni);
+}
+.staza-podaci dd {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.staza-tekst {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.staza-oznake {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.staza-deonice {
+  padding-left: 1.5rem;
+}
+.staza-deonice li {
+  padding: 0 0 1rem 0.4rem;
+}
+.staza-deonice li:last-child {
+  padding-bottom: 0;
+}
+.staza-forma {
+  max-width: 820px;
+  margin: 0 auto;
+}
+.staza-forma-grupa {
+  min-width: 0;
+  margin: 1.5rem 0;
+}
+.staza-forma-grupa legend {
+  padding: 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.staza-forma-red {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+.staza-forma .polje input,
+.staza-forma .polje select,
+.staza-forma .polje textarea {
+  width: 100%;
+  min-width: 0;
+}
+.staza-forma textarea {
+  resize: vertical;
+}
+.staza-cekliste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 1rem;
+}
+.staza-cekliste label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.staza-cekliste input {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.staza-korak-unos {
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--boja-ivica);
+}
+.staza-korak-unos .polje {
+  margin-bottom: 0.5rem;
+}
+.staza-korak-dugmad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.staza-korak-dugmad button {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+}
+.staza-pregled {
+  max-width: 420px;
+  height: 220px;
+  margin-bottom: 1rem;
+  border-radius: var(--radijus);
+}
+
+@media (max-width: 900px) {
+  .staze-mreza {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .staza-podaci {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .staze-zaglavlje {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .staze-filteri,
+  .staze-mreza,
+  .staza-forma-red,
+  .staza-cekliste {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .staza-kartica .staza-slika {
+    height: 210px;
+  }
+  .staza-podaci {
+    gap: 1rem;
+  }
+  .staza-pregled {
+    height: 190px;
+  }
+}
