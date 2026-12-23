@@ -1,6 +1,8 @@
 // Vlasnik: Aleksandar
 import { useEffect, useRef, useState } from "react";
 import { sendRoleRequest, updateMe, uploadAvatar } from "../api/users";
+import CountryField from "../components/CountryField";
+import LakeScene from "../components/LakeScene";
 import FormField from "../components/FormField";
 import FavoriteTrails from "../components/FavoriteTrails";
 import { useAuth } from "../context/AuthContext";
@@ -196,7 +198,7 @@ export default function Profile() {
 
   return (
     <section className="profil">
-      <h1>Moj profil</h1>
+      <LakeScene><h1>Moj profil</h1></LakeScene>
       {poruka.tekst && (
         <div className={poruka.tip === "uspeh" ? "poruka-uspeha" : "poruka-greske"} role="status">
           {poruka.tekst}
@@ -262,7 +264,7 @@ export default function Profile() {
               ),
             })}
           </div>
-          {polje("drzava", "Država", { autoComplete: "country-name", maxLength: 60 })}
+          <CountryField value={podaci.drzava} sacuvana={user.drzava} onChange={promena} error={greske.drzava} />
           <div className="red-ulica">
             {polje("ulica", "Ulica", { autoComplete: "address-line1", maxLength: 100 })}
             {polje("broj", "Broj", { maxLength: 10 })}

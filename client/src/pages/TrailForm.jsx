@@ -9,8 +9,10 @@ import {
 } from "../api/trails";
 import FormField from "../components/FormField";
 import TrailImage from "../components/TrailImage";
+import TrailPreview from "../components/TrailPreview";
 import { useAuth } from "../context/AuthContext";
-import { greskePolja, imgUrl, porukaGreske } from "../utils/format";
+import { greskePolja, porukaGreske } from "../utils/format";
+import { slikaStaze } from "../utils/media";
 import {
   formatTrajanje,
   izStaze,
@@ -201,6 +203,7 @@ function FormularStaze({ id, user }) {
           {greska}
         </p>
       )}
+      <div className="staza-forma-raspored">
       <form ref={forma} onSubmit={sacuvaj} noValidate>
         <fieldset disabled={salje} className="card staza-forma-grupa">
           <legend>Osnovni podaci</legend>
@@ -356,7 +359,7 @@ function FormularStaze({ id, user }) {
           <legend>Slika staze</legend>
           <TrailImage
             className="staza-pregled"
-            src={pregled || (postojecaSlika ? imgUrl(postojecaSlika) : "")}
+            src={pregled || slikaStaze(postojecaSlika).src}
             alt="Pregled slike staze"
           />
           <div className="polje">
@@ -388,6 +391,8 @@ function FormularStaze({ id, user }) {
           </button>
         </div>
       </form>
+      <TrailPreview podaci={podaci} slika={pregled || slikaStaze(postojecaSlika).src} />
+      </div>
     </section>
   );
 }

@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { deleteTrail, getTrail } from "../api/trails";
+import CountUp from "../components/CountUp";
 import Modal from "../components/Modal";
+import SimilarTrails from "../components/SimilarTrails";
 import TrailImage from "../components/TrailImage";
 import TrailActions from "../components/TrailActions";
 import TrailComments from "../components/TrailComments";
+import TrailStages from "../components/TrailStages";
+import TrailPeak from "../components/TrailPeak";
 import { useAuth } from "../context/AuthContext";
-import { formatDatum, imgUrl, porukaGreske } from "../utils/format";
-import { formatOcena, formatTrajanje, OZNAKE, TEZINE, TIPOVI } from "../utils/trails";
+import { formatDatum, porukaGreske } from "../utils/format";
+import { slikaStaze } from "../utils/media";
+import { formatOcena, formatSati, OZNAKE, TEZINE, TIPOVI } from "../utils/trails";
 import "./Trails.css";
 
 export default function TrailDetails() {
@@ -83,43 +88,33 @@ export default function TrailDetails() {
   if (!staza) return null;
   const moje = hasRole("AUTOR") && user.id === staza.author_id;
   const oznake = Object.entries(OZNAKE).filter(([k]) => staza[k]);
+  const { src, srcSet } = slikaStaze(staza.slika_url);
+  const glavne = [
+    ["Dužina", staza.duzina_km, "km"],
+    ["Ukupan uspon", staza.uspon_m, "m"],
+    ["Najviša tačka", staza.najvisa_tacka_m, "m"],
+    ["Trajanje", formatSati(staza.trajanje_min), "h"],
+  ];
   const stavke = [
     ["Tip staze", TIPOVI[staza.tip] || staza.tip],
-    ["Dužina", `${staza.duzina_km} km`],
-    ["Ukupan uspon", `${staza.uspon_m} m`],
-    ["Najviša tačka", `${staza.najvisa_tacka_m} m`],
-    ["Trajanje", formatTrajanje(staza.trajanje_min)],
     ["Veličina grupe", staza.velicina_grupe],
     ["Sezona", staza.sezona],
     ["Polazak", staza.doba_dana],
-    ["Koordinate vrha", `${staza.vrh_lat}, ${staza.vrh_lon}`],
   ];
 
   return (
     <article className="staza-detalji">
-      <Link to="/trails">Sve staze</Link>
-      <header className="staze-zaglavlje">
-        <div>
-          <p className="staza-sporedno">{staza.masiv}</p>
-          <h1>{staza.naziv}</h1>
+      <header className="staza-vrh puna-sirina">
+        <TrailImage src={src} srcSet={srcSet} sizes="max(100vw, 150vh)" alt={staza.naziv} className="staza-naslovna" loading="eager" />
+        <div className="staza-vrh-tekst">
+          <p>{staza.masiv}</p>
+          <h1>
+            <span className="maska"><span>{staza.naziv}</span></span>
+          </h1>
         </div>
-        {moje && (
-          <div className="staza-dugmad">
-            <Link className="btn" to={`/trails/${id}/edit`}>
-              Izmeni stazu
-            </Link>
-            <button className="btn btn-opasno" onClick={() => setPotvrda(true)}>
-              Obriši stazu
-            </button>
-          </div>
-        )}
       </header>
-      <TrailImage
-        src={staza.slika_url ? imgUrl(staza.slika_url) : ""}
-        alt={staza.naziv}
-        className="staza-naslovna"
-      />
       <div className="staza-info-red">
+        <Link to="/trails">Sve staze</Link>
         <span className={`staza-oznaka tezina-${staza.tezina.toLowerCase()}`}>
           {TEZINE[staza.tezina] || staza.tezina}
         </span>
@@ -132,8 +127,28 @@ export default function TrailDetails() {
           </Link>
         </span>
         <span className="staza-sporedno">Objavljeno {formatDatum(staza.created_at)}</span>
+        {moje && (
+          <div className="staza-dugmad">
+            <Link className="btn" to={`/trails/${id}/edit`}>
+              Izmeni stazu
+            </Link>
+            <button className="btn btn-opasno" onClick={() => setPotvrda(true)}>
+              Obriši stazu
+            </button>
+          </div>
+        )}
       </div>
-      <section className="card staza-odeljak">
+      <dl className="staza-brojke">
+        {glavne.map(([naziv, vrednost, jedinica]) => (
+          <div key={naziv} className="otkrij">
+            <dt>{naziv}</dt>
+            <dd>
+              <CountUp value={vrednost} /><small> {jedinica}</small>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <section className="staza-odeljak">
         <h2>O stazi</h2>
         <dl className="staza-podaci">
           {stavke.map(([naziv, vrednost]) => (
@@ -144,30 +159,25 @@ export default function TrailDetails() {
           ))}
         </dl>
       </section>
-      <section className="card staza-odeljak">
+      <TrailPeak staza={staza} />
+      <section className="staza-odeljak">
         <h2>Oprema i oznake</h2>
-        <p className="staza-tekst">{staza.oprema}</p>
-        <div className="staza-oznake">
-          {oznake.map(([k, naziv]) => (
-            <span className="staza-oznaka" key={k}>
-              {naziv}
-            </span>
-          ))}
+        <div>
+          <p className="staza-tekst staza-krupno">{staza.oprema}</p>
+          <div className="staza-oznake">
+            {oznake.map(([k, naziv]) => (
+              <span className="staza-oznaka" key={k}>
+                {naziv}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
-      <section className="card staza-odeljak">
-        <h2>Deonice</h2>
-        <ol className="staza-deonice">
-          {staza.koraci.map((k) => (
-            <li key={k.id} className="staza-tekst">
-              {k.opis}
-            </li>
-          ))}
-        </ol>
-      </section>
+      <TrailStages koraci={staza.koraci} />
       {/* Ovde se dodaju WeatherWidget, TrailLogs i FollowButton sa trailId={staza.id}. */}
       <TrailActions key={`${staza.id}:${user?.id || "gost"}`} staza={staza} onChange={setStaza} />
       <TrailComments key={staza.id} trailId={staza.id} />
+      <SimilarTrails key={`slicne-${staza.id}`} staza={staza} />
       <Modal
         open={potvrda}
         title="Brisanje staze"

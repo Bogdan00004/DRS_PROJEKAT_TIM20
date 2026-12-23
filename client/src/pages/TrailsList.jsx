@@ -3,6 +3,8 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { getTrails } from "../api/trails";
 import FormField from "../components/FormField";
 import TrailCard from "../components/TrailCard";
+import TrailsBento from "../components/TrailsBento";
+import TrailsHero from "../components/TrailsHero";
 import { useAuth } from "../context/AuthContext";
 import { porukaGreske } from "../utils/format";
 import { TEZINE } from "../utils/trails";
@@ -64,12 +66,9 @@ function ListaStaza({ params, setParams }) {
   };
 
   return (
-    <section className="staze">
+    <section className="staze" id="lista">
       <div className="staze-zaglavlje">
-        <div>
-          <h1>Planinarske staze</h1>
-          <p className="staza-sporedno">Pronađite stazu za sledeći uspon.</p>
-        </div>
+        <h2>{params.get("masiv") || "Sve staze"}</h2>
         {hasRole("AUTOR") && (
           <Link to="/trails/new" className="btn">
             Dodaj stazu
@@ -77,11 +76,11 @@ function ListaStaza({ params, setParams }) {
         )}
       </div>
       {location.state?.poruka && (
-        <p className="poruka-uspeha" role="status">
+        <p className="poruka-uspeha poruka-plutajuca" role="status">
           {location.state.poruka}
         </p>
       )}
-      <form className="card staze-filteri" onSubmit={trazi}>
+      <form className="staze-filteri" onSubmit={trazi}>
         <FormField
           label="Pretraga po nazivu"
           name="q"
@@ -144,13 +143,13 @@ function ListaStaza({ params, setParams }) {
           <p className="staza-sporedno">Pronađeno staza: {podaci.total}</p>
           {podaci.items.length ? (
             <div className="staze-mreza">
-              {podaci.items.map((s) => (
-                <TrailCard key={s.id} staza={s} />
+              {podaci.items.map((s, i, sve) => (
+                <TrailCard key={s.id} staza={s} sizes={i === sve.length - 1 && i % 2 === 0 ? "100vw" : undefined} />
               ))}
             </div>
           ) : (
             <div className="card center">
-              <h2>Nema staza za ovaj izbor</h2>
+              <h3>Nema staza za ovaj izbor</h3>
               <p>Promenite pretragu ili poništite filtere.</p>
               {podaci.page > 1 && (
                 <button className="btn" onClick={() => promeniStranu(1)}>
@@ -188,5 +187,15 @@ function ListaStaza({ params, setParams }) {
 
 export default function TrailsList() {
   const [params, setParams] = useSearchParams();
-  return <ListaStaza key={params.toString()} params={params} setParams={setParams} />;
+  const izaberi = (filter) => {
+    setParams(filter);
+    requestAnimationFrame(() => document.getElementById("lista")?.scrollIntoView());
+  };
+  return (
+    <>
+      <TrailsHero masiv={params.get("masiv") || ""} onMasiv={(masiv) => izaberi(masiv ? { masiv } : {})} />
+      <TrailsBento tezina={params.get("tezina") || ""} onTezina={(tezina) => izaberi(tezina ? { tezina } : {})} />
+      <ListaStaza key={params.toString()} params={params} setParams={setParams} />
+    </>
+  );
 }

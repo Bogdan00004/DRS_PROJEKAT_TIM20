@@ -1,0 +1,13 @@
+.skica { margin: 0 0 1.75rem; padding: 1rem 1.25rem; border-radius: calc(var(--radijus) * 1.5); background: var(--boja-siva); }
+.skica svg { display: block; width: 100%; overflow: visible; }
+.skica-brdo { fill: #d5ddd6; }
+.skica-linija { fill: none; stroke: var(--boja-tekst); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.skica-tacka { fill: #fff; stroke: var(--boja-markacija); stroke-width: 4; }
+.skica text { font-size: 13px; fill: var(--boja-tekst); }
+.skica figcaption { margin-top: 0.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .skica-brdo, .skica-linija { transition: d 0.7s var(--izlaz); }
+  .skica-tacka, .skica-vrh { transition: transform 0.7s var(--izlaz); }
+  .skica-tacka { animation: skica-tacka 0.4s both; }
+  @keyframes skica-tacka { from { opacity: 0; } }
+}

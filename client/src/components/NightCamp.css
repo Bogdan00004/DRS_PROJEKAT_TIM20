@@ -1,0 +1,29 @@
+.kamp { position: relative; height: min(86svh, 900px); overflow: hidden; color: #fff; background: linear-gradient(#050b18, #14263c 45%, #3c4f62 72%); }
+.kamp-crtez, .kamp-crtez > svg, .kamp-mesec { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kamp-crtez > svg { overflow: visible; }
+.kamp-mesec { background: radial-gradient(circle at 88% 46%, #f4eddc 0 2.4vmax, rgba(214, 226, 240, 0.28) 2.55vmax, transparent 15vmax); }
+.kamp-padalica { position: absolute; top: 5%; left: 96%; width: 130px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, transparent); opacity: 0; }
+.plamen { transform-box: fill-box; transform-origin: 50% 100%; }
+.iskra { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .plamen { animation: plamen 0.9s ease-in-out infinite alternate; }
+  .plamen-unutra { animation-duration: 0.6s; animation-delay: -0.3s; }
+  @keyframes plamen { 0% { transform: scale(1, 0.92) skewX(-3deg); } 40% { transform: scale(0.94, 1.1) skewX(3deg); } 100% { transform: scale(1.05, 1) skewX(-1deg); } }
+  .kamp-sjaj { animation: kamp-sjaj 1.7s ease-in-out infinite alternate; }
+  @keyframes kamp-sjaj { from { opacity: 0.75; } to { opacity: 1; } }
+  .iskra { animation: iskra 2.6s linear infinite; animation-delay: calc(var(--i) * -0.55s); }
+  @keyframes iskra { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc((var(--i) - 2) * 9px), -120px); } }
+  .kamp-padalica { animation: padalica 9s ease-in infinite 2s; }
+  @keyframes padalica { 0% { opacity: 0; transform: rotate(-24deg) translateX(0); } 2% { opacity: 1; } 8%, 100% { opacity: 0; transform: rotate(-24deg) translateX(-200px); } }
+  @supports (animation-timeline: view()) {
+    .kamp { view-timeline: --kamp block; }
+    .kamp-sloj { animation: kamp-sloj linear both; animation-timeline: --kamp; animation-range: entry 0% contain 100%; }
+    @keyframes kamp-sloj { from { transform: translateY(calc(var(--p) * -1)); } to { transform: none; } }
+  }
+}
+@media (max-width: 760px) {
+  .kamp { height: max(92svh, 46rem); }
+  .kamp-mesec { background: radial-gradient(circle at 17% 12%, #f4eddc 0 2.4vmax, rgba(214, 226, 240, 0.28) 2.55vmax, transparent 15vmax); } /* pored sazvezdja, dalje od teksta */
+  .kamp-padalica { display: none; } /* presla bi preko teksta */
+}

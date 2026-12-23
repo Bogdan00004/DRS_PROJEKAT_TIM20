@@ -1,0 +1,32 @@
+.pregled { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.1rem); height: clamp(520px, 46vw, 760px); margin-top: var(--razmak); }
+.pregled-polje { position: relative; margin: 0; overflow: hidden; border-radius: calc(var(--radijus) * 1.5); }
+.pregled-foto { grid-area: 1 / 1 / 3 / 4; color: #fff; background: #26302c; text-decoration: none; isolation: isolate; }
+.pregled-foto:hover { color: #fff; }
+.pregled-foto .staza-slika { height: 100%; transition: transform 1.2s var(--izlaz); }
+.pregled-foto:hover .staza-slika { transform: scale(1.05); }
+.pregled-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(8, 12, 11, 0.75)); }
+.pregled-tekst { position: absolute; z-index: 1; inset: auto clamp(1.25rem, 2vw, 2rem) clamp(1.1rem, 1.8vw, 1.8rem); display: grid; gap: 0.3rem; font-size: 1.1rem; }
+.pregled-tekst strong { font-weight: 400; font-size: clamp(3rem, 6.6vw, 7rem); letter-spacing: -0.05em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+
+.pregled-brojke { grid-column: 4 / 7; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: clamp(1.25rem, 2vw, 2rem); background: var(--boja-primarna); color: #fff; }
+.pregled-brojke > div { display: flex; flex-direction: column; justify-content: space-between; }
+.pregled-brojke dt { color: #b9bfbc; }
+.pregled-brojke dd { margin: 0; font-size: clamp(3rem, 6.6vw, 7rem); letter-spacing: -0.05em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+
+.pregled-tezina {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: clamp(1rem, 1.5vw, 1.5rem);
+  border: 0; background: var(--boja-siva); color: var(--boja-tekst); font: inherit; font-size: 1.1rem; text-align: left; cursor: pointer;
+  transition: background 0.35s, color 0.35s;
+}
+.pregled-tezina::before { width: 0.9rem; height: 0.9rem; }
+.pregled-tezina .pregled-broj { order: 1; margin-top: auto; font-size: clamp(2.6rem, 4.4vw, 4.6rem); letter-spacing: -0.04em; line-height: 1; }
+.pregled-tezina > :last-child { order: 2; }
+.pregled-tezina:hover, .pregled-tezina[aria-pressed="true"] { background: var(--boja-primarna); color: #fff; }
+
+@media (max-width: 1000px) {
+  .pregled { grid-template-rows: 380px 200px 180px; height: auto; }
+  .pregled-prazan { height: 800px; }
+  .pregled-foto { grid-area: 1 / 1 / 2 / 7; }
+  .pregled-brojke { grid-column: 1 / 7; }
+  .pregled-tezina { grid-column: span 2; }
+}

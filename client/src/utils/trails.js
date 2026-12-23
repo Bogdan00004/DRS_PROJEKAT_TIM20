@@ -26,6 +26,18 @@ export const formatTrajanje = (minuti) => {
     [sati ? `${sati} h` : "", ostatak ? `${ostatak} min` : ""].filter(Boolean).join(" ") || "0 min"
   );
 };
+// Kratak zapis za krupan prikaz: 300 -> "5", 200 -> "3:20"
+export const formatSati = (minuti) => {
+  const ostatak = minuti % 60;
+  return `${Math.floor(minuti / 60)}${ostatak ? `:${String(ostatak).padStart(2, "0")}` : ""}`;
+};
+// Broj sa decimalnim zarezom: 16.5 -> "16,5"
+export const formatBroj = (n, decimale) =>
+  Number(n).toLocaleString("sr-RS", {
+    useGrouping: false,
+    minimumFractionDigits: decimale,
+    maximumFractionDigits: decimale ?? 2,
+  });
 export const formatOcena = (ocena) =>
   ocena == null
     ? "Bez ocena"

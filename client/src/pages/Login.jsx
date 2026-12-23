@@ -1,11 +1,11 @@
 // Vlasnik: Aleksandar
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
 import { greskePolja, porukaGreske } from "../utils/format";
 import * as v from "../utils/validators";
-import "./Login.css";
 
 // Na prijavi se ne proveravaju pravila lozinke (to radi registracija), samo da polja nisu prazna
 const PRAVILA = { email: v.email, password: v.obavezno };
@@ -52,7 +52,7 @@ export default function Login() {
   );
 
   return (
-    <section className="prijava card">
+    <AuthLayout slika="prijava">
       <h1>Prijava</h1>
       {uspeh && <div className="poruka-uspeha">{uspeh}</div>}
       {greska && <div className="poruka-greske" role="alert">{greska}</div>}
@@ -68,6 +68,6 @@ export default function Login() {
       <p className="ispod-forme">
         Nemate nalog? <Link to="/register">Registrujte se</Link>
       </p>
-    </section>
+    </AuthLayout>
   );
 }

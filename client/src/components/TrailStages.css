@@ -1,0 +1,70 @@
+/* Osnovni izgled (uz "smanjen pokret", bez podrske za skrol-animacije i za duge opise): crtez, pa spisak */
+.ds { position: relative; color: #fff; background: #050b0c; }
+.ds-scena { position: relative; overflow: clip; isolation: isolate; }
+.ds h2 { position: absolute; z-index: 1; top: clamp(2rem, 6vh, 4rem); left: var(--rub); margin: 0; }
+.planina { position: relative; height: 78svh; overflow: hidden; background: linear-gradient(#10272f, #35585f 30%, #d08a62 52%, #f3c48f 64%); }
+.planina > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.p-vece { background: linear-gradient(#0a1426, #33375a 28%, #a8566a 50%, #ee9a72 64%); opacity: 0; }
+.p-sunce { background: radial-gradient(circle at 63.3% 44.4%, #fff1d6 0 3.2vmax, rgba(255, 217, 160, 0.6) 3.4vmax, rgba(255, 194, 122, 0) 24vmax); }
+.p-magla { background: radial-gradient(27% 9% at 38.6% 54%, rgba(255, 233, 210, 0.55), transparent), radial-gradient(23% 7% at 66% 50%, rgba(255, 233, 210, 0.45), transparent); }
+.p-magla-niza { background: radial-gradient(25% 8% at 31% 68%, rgba(255, 226, 200, 0.4), transparent), radial-gradient(23% 9% at 72% 66%, rgba(255, 226, 200, 0.45), transparent); }
+/* sire od scene, da se pri pomeranju ne vidi ivica */
+.planina > .p-sunce { inset: -40%; width: 180%; height: 180%; }
+.planina > .p-magla { inset: 0 -60%; width: 220%; }
+.staza-trag { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 3; stroke-dasharray: 1 10; stroke-linecap: round; }
+.staza-linija { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 1; }
+.staza-tacka { fill: #fff; stroke: var(--boja-markacija); stroke-width: 8; transform-box: fill-box; transform-origin: center; }
+.planinar { offset-rotate: 0deg; offset-distance: 50%; fill: #fff; }
+.planinar path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.planinar .ranac { stroke: var(--boja-markacija); stroke-width: 9; }
+.ds ol { display: grid; gap: 1.75rem; margin: 0; padding: 2.5rem var(--rub) 5rem; list-style: none; }
+.ds li { display: grid; grid-template-columns: 3rem minmax(0, 42rem); align-items: baseline; font-size: 1.3rem; line-height: 1.4; }
+.ds li p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ds-napomena { position: absolute; right: var(--rub); bottom: 1.5rem; color: rgba(255, 255, 255, 0.75); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* scena stoji dok se deonice smenjuju; pomeraju se samo transform i opacity, zbog brzine */
+    .ds.ziva { height: calc(100svh + var(--n) * 80svh); view-timeline: --scena block; }
+    .ziva .ds-scena { position: sticky; top: 0; height: 100svh; }
+    .ziva .planina { height: 100%; }
+    .ziva ol { position: absolute; inset: 0; display: block; padding: 0; pointer-events: none; }
+    .ziva li {
+      position: absolute; inset: clamp(5.5rem, 15vh, 9rem) var(--rub) auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem;
+      animation: deonica linear both; animation-timeline: --scena;
+      animation-range: contain calc(var(--i) * 100% / var(--n)) contain calc((var(--i) + 1) * 100% / var(--n));
+    }
+    /* unapred izdvojeni slojevi, da nema zastoja kad scena krene */
+    .ziva :is(li, .p-vece) { will-change: transform, opacity; }
+    .ziva .planina > svg { will-change: transform; }
+    .ziva li:first-child { animation-name: deonica-prva; }
+    .ziva li:last-child { animation-name: deonica-zadnja; }
+    .ziva li:only-child { animation: none; }
+    .ziva li p { max-width: 10.5em; font-size: clamp(2rem, 4.2vw, 4.6rem); letter-spacing: -0.045em; line-height: 1; text-wrap: balance; }
+    .ziva.ds-duze li p { max-width: 24em; font-size: clamp(1.15rem, 1.9vw, 2rem); letter-spacing: -0.02em; line-height: 1.25; }
+    .ziva .ds-broj { order: 1; font-size: clamp(4rem, 11vw, 11rem); letter-spacing: -0.06em; line-height: 0.75; }
+    @keyframes deonica { 0% { opacity: 0; transform: translateY(70px); } 22%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-70px); } }
+    @keyframes deonica-prva { 0%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-70px); } }
+    @keyframes deonica-zadnja { 0% { opacity: 0; transform: translateY(70px); } 22%, 100% { opacity: 1; transform: none; } }
+
+    .ziva .sloj { will-change: transform; animation: sloj linear both; animation-timeline: --scena; animation-range: cover; }
+    @keyframes sloj { from { transform: translateY(calc(var(--p) * -1)); } to { transform: translateY(var(--p)); } }
+    .ziva .p-magla { animation-name: magla; }
+    @keyframes magla { from { transform: translateX(var(--x)); } to { transform: translateX(calc(var(--x) * -1)); } }
+    .ziva .p-sunce { animation-name: sunce; animation-range: contain; }
+    @keyframes sunce { from { transform: translate(-5.5%, 8%); } 45% { transform: translate(0, -3.5%); } to { transform: translate(4.5%, 12%); } }
+    .ziva .p-vece { animation-name: vece; animation-range: contain 45% contain 100%; }
+    @keyframes vece { to { opacity: 1; } }
+
+    .ziva :is(.staza-linija, .planinar, .staza-tacka) { animation: crtanje linear both; animation-timeline: --scena; animation-range: contain; }
+    @keyframes crtanje { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .ziva .planinar { animation-name: hod; }
+    @keyframes hod { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+    .ziva .staza-tacka { animation-name: tacka; animation-range: contain calc((var(--i) + 0.44) * 100% / var(--n)) contain calc((var(--i) + 0.58) * 100% / var(--n)); }
+    @keyframes tacka { from { transform: scale(0); } 70% { transform: scale(1.5); } to { transform: scale(1); } }
+  }
+}
+@media (max-width: 760px) {
+  .ziva .ds-broj { display: none; }
+  .ds-napomena { top: clamp(2rem, 6vh, 4rem); bottom: auto; max-width: 11em; text-align: right; line-height: 1.3; }
+}

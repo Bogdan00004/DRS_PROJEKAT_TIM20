@@ -1,0 +1,58 @@
+.uvod { position: relative; height: 100svh; min-height: 560px; margin-top: -7.5rem; color: #fff; }
+.uvod-okvir { position: absolute; inset: 0; overflow: hidden; background: #0b0c0c; animation: uvod-otvaranje 1.15s var(--oba) both; }
+@keyframes uvod-otvaranje { from { clip-path: inset(34% 28% 34% 28% round 60px); } to { clip-path: inset(0 0 0 0 round 0); } }
+.uvod-snimak { width: 100%; height: 100%; object-fit: cover; animation: uvod-zum 2.4s var(--izlaz) both; }
+@keyframes uvod-zum { from { transform: scale(1.4); } }
+.uvod-okvir::after { content: ""; position: absolute; inset: 0; background: radial-gradient(75% 60% at 0 100%, rgba(8, 14, 20, 0.5), transparent), linear-gradient(rgba(8, 14, 20, 0.5), transparent 30%, transparent 40%, rgba(8, 14, 20, 0.72)); }
+.uvod-tekst { position: absolute; inset: auto var(--rub) clamp(6.5rem, 13vh, 8rem); display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+.uvod h1 { margin: 0; font-size: clamp(3.3rem, 12.2vw, 13rem); letter-spacing: -0.05em; line-height: 0.9; }
+.uvod .maska > span { animation-delay: calc(var(--i, 0) * 110ms + 450ms); }
+.uvod-desno { flex: 0 0 auto; max-width: 17rem; padding-bottom: 0.6rem; font-size: 1.15rem; animation: podizanje 0.9s 0.8s var(--izlaz) both; }
+.uvod-desno p { margin: 0 0 1.1rem; }
+.uvod .uvod-dugme { background-color: #fff; border-color: #fff; color: #0b0c0c; }
+
+.dva-stupca { display: grid; grid-template-columns: 1fr 2.6fr; gap: 1rem 2rem; }
+.dva-stupca > p { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.3rem); letter-spacing: -0.025em; line-height: 1.12; }
+.dva-stupca > h2 { margin: 0; max-width: 20em; line-height: 1.12; }
+
+.masivi { padding-top: var(--razmak); }
+.masivi-red { display: flex; height: min(84svh, 860px); margin-top: clamp(2.5rem, 5vw, 4.5rem); overflow: hidden; }
+.masiv {
+  position: relative; flex: 1 1 0; min-width: 0; padding: 0; border: 0; overflow: hidden; cursor: pointer;
+  color: #fff; background: #26302c; font: inherit;
+  transition: flex-grow 0.9s var(--izlaz);
+}
+.masiv:hover, .masiv:focus-visible { flex-grow: 3.4; }
+/* dok mis nije nad redom, otvoren je izabrani (ili prvi) masiv */
+.masivi-red:not(:hover, :focus-within) .masiv[aria-pressed="true"],
+.masivi-red:not(:hover, :focus-within, :has([aria-pressed="true"])) .masiv:first-child { flex-grow: 3.4; }
+.masiv img { position: absolute; top: 0; left: 50%; width: max(100%, 58vw); max-width: none; height: 100%; object-fit: cover; translate: -50% 0; scale: 1.08; }
+.masiv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 12, 11, 0.55), transparent 9rem); }
+.masiv span {
+  position: absolute; z-index: 1; left: 0.18em; bottom: 0.45em; writing-mode: vertical-rl; rotate: 180deg;
+  font-size: clamp(2.4rem, 5.4vw, 5.6rem); letter-spacing: -0.04em; line-height: 1; white-space: nowrap;
+}
+.masiv[aria-pressed="true"] span::after {
+  content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin-top: 0.3em;
+  border: 0.12em solid var(--boja-markacija); border-radius: 50%; background: #fff;
+}
+.masiv:focus-visible { outline-offset: -6px; outline-color: #fff; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    /* pri skrolovanju se snimak skuplja u okvir */
+    .uvod { animation: uvod-skupljanje linear both; animation-timeline: scroll(); animation-range: 0 90svh; }
+    @keyframes uvod-skupljanje { from { clip-path: inset(0 0 0 0 round 0); } to { clip-path: inset(0 calc(var(--rub) / 2) 7% round 32px); } }
+  }
+}
+@media (max-width: 760px) {
+  .uvod-tekst { flex-direction: column; align-items: flex-start; gap: 1.3rem; }
+  .uvod h1 { font-size: 16.2vw; }
+  .dva-stupca { grid-template-columns: minmax(0, 1fr); }
+  .dva-stupca > p { color: var(--boja-tekst-sporedni); font-size: 1.1rem; letter-spacing: 0; }
+  .masivi-red { flex-direction: column; height: 130vw; max-height: 720px; }
+  .masiv img { width: 100%; }
+  .masiv::after { background: linear-gradient(transparent 30%, rgba(8, 12, 11, 0.6)); }
+  .masiv span { writing-mode: horizontal-tb; rotate: none; left: var(--rub); bottom: 0.3em; font-size: 2.3rem; }
+  .masiv[aria-pressed="true"] span::after { margin: 0 0 0 0.3em; }
+}

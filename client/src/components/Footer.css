@@ -1,0 +1,16 @@
+.podnozje { padding-bottom: 6.5rem; }
+.podnozje-okvir { position: relative; height: min(92svh, 900px); overflow: hidden; background: #26302c; }
+.podnozje-snimak { width: 100%; height: 100%; object-fit: cover; }
+.podnozje-okvir::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(8, 12, 11, 0.6)); }
+.podnozje-poruka {
+  position: absolute; z-index: 1; left: var(--rub); right: var(--rub); bottom: 0.3em; margin: 0;
+  color: #fff; font-size: clamp(3.2rem, 11.5vw, 12rem); letter-spacing: -0.045em; line-height: 0.95;
+}
+.podnozje-dno { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 2rem; padding: 2.5rem var(--rub) 1rem; }
+.podnozje-dno nav { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.podnozje-dno a { text-decoration: none; }
+.podnozje-dno .podnozje-izvori { font-size: 0.9rem; color: var(--boja-tekst-sporedni); }
+.podnozje-dno a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .podnozje-okvir { height: 70svh; }
+}

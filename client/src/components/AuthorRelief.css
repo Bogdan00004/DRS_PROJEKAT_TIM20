@@ -1,0 +1,28 @@
+@property --dizanje { syntax: "<number>"; inherits: true; initial-value: 1; }
+.reljef { margin: 0; min-width: 0; overflow-x: clip; }
+.reljef figcaption { font-size: 0.9rem; color: var(--boja-tekst-sporedni); text-align: right; text-wrap: balance; }
+.reljef-scena { perspective: 1500px; }
+.reljef-ploca {
+  --visina: clamp(7px, 1vw, 16px);
+  position: relative; aspect-ratio: 96 / 66; transform-style: preserve-3d;
+  transform: scale(1.04) rotateX(calc(var(--dizanje) * 56deg)) rotateZ(calc(var(--dizanje) * -22deg + var(--okret, 0) * 1deg));
+}
+.reljef-ploca > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: translateZ(calc(var(--z) * var(--visina) * var(--dizanje))); }
+.reljef-ploca > svg path { stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.4; }
+.reljef-ploca > i {
+  position: absolute; width: clamp(16px, 2.1vw, 32px); aspect-ratio: 30 / 54; margin: calc(clamp(16px, 2.1vw, 32px) * -1.8) 0 0 calc(clamp(16px, 2.1vw, 32px) * -0.13); transform-origin: 13% 100%;
+  transform: translateZ(calc((var(--z) + 0.3) * var(--visina) * var(--dizanje))) rotateZ(calc(var(--dizanje) * 22deg - var(--okret, 0) * 1deg)) rotateX(calc(var(--dizanje) * -56deg));
+}
+.reljef-ploca > i svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reljef-ploca { animation: dizanje 2.4s 0.35s cubic-bezier(0.3, 0, 0.1, 1) both; }
+  @keyframes dizanje { from { --dizanje: 0; } to { --dizanje: 1; } }
+  .reljef-ploca > i svg { transform-origin: 13% 100%; animation: zastavica 0.6s calc(1.9s + var(--i) * 0.11s) cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  @keyframes zastavica { from { transform: scale(0); } }
+  @supports (animation-timeline: scroll()) {
+    @property --okret { syntax: "<number>"; inherits: true; initial-value: 0; }
+    .reljef-scena { animation: okret linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    @keyframes okret { from { --okret: 0; } to { --okret: 40; } }
+  }
+}

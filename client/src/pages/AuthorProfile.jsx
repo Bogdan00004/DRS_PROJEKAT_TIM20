@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { getAuthor } from "../api/trails";
+import AuthorRelief from "../components/AuthorRelief";
 import TrailCard from "../components/TrailCard";
 import { formatDatum, imgUrl, porukaGreske } from "../utils/format";
 import { formatOcena } from "../utils/trails";
@@ -65,6 +66,7 @@ export default function AuthorProfile() {
           </h1>
           <p className="staza-sporedno">Član od {formatDatum(author.created_at)}</p>
         </div>
+        <AuthorRelief id={id} brojStaza={author.broj_staza} />
       </header>
       <dl className="staza-statistika">
         <div className="card">

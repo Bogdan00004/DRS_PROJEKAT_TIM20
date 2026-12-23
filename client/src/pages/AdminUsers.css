@@ -1,19 +1,17 @@
-.admin-korisnici h1 { margin-top: 0; }
+.admin-filteri { display: grid; grid-template-columns: 2fr 1fr; gap: 0 2rem; padding: 0; border: 0; }
 
-.admin-filteri { display: grid; grid-template-columns: 2fr 1fr; gap: 0 1rem; margin-bottom: 1rem; padding-bottom: 0.25rem; }
-
-.admin-tabela-okvir { padding: 0; overflow-x: auto; }
+.admin-tabela-okvir { padding: 0; border: 0; border-radius: 0; overflow-x: auto; }
 .admin-tabela { width: 100%; border-collapse: collapse; }
-.admin-tabela th, .admin-tabela td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--boja-ivica); white-space: nowrap; }
-.admin-tabela th { font-size: 0.85rem; color: var(--boja-tekst-sporedni); background: var(--boja-pozadina); }
+.admin-tabela th, .admin-tabela td { padding: 1.05rem 1.25rem 1.05rem 0; text-align: left; border-bottom: 1px solid var(--boja-ivica); white-space: nowrap; }
+.admin-tabela th { font-weight: 400; font-size: 0.95rem; color: var(--boja-tekst-sporedni); border-bottom-color: var(--boja-tekst); }
 .admin-tabela tbody tr:last-child td { border-bottom: none; }
-.admin-tabela tbody tr:hover { background: #fafcfa; }
+.admin-tabela th:last-child, .admin-tabela td:last-child { padding-right: 0; }
 
-.admin-ime { display: inline-flex; align-items: center; gap: 0.5rem; }
-.admin-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--boja-pozadina); }
-.admin-akcije { text-align: right; width: 1%; }
+.admin-ime { display: inline-flex; vertical-align: middle; align-items: center; gap: 0.75rem; }
+.admin-avatar { flex-shrink: 0; max-width: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--boja-pozadina); }
+.admin-tabela .admin-akcije { text-align: right; width: 1%; }
 .admin-sporedno { color: var(--boja-tekst-sporedni); font-size: 0.9rem; }
-.btn-malo { padding: 0.25rem 0.7rem; font-size: 0.9rem; }
+.btn-malo { min-height: 38px; padding: 0.35rem 1rem; font-size: 0.95rem; }
 
 .admin-strane { display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; gap: 1rem; flex-wrap: wrap; }
 .admin-strane-dugmad { display: flex; align-items: center; gap: 0.75rem; }

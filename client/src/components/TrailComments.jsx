@@ -77,8 +77,9 @@ export default function TrailComments({ trailId }) {
   };
 
   return (
-    <section className="card staza-odeljak staza-komentari">
+    <section className="staza-odeljak staza-komentari">
       <h2>Komentari</h2>
+      <div>
       {hasRole("AUTOR", "PLANINAR") ? (
         <form onSubmit={posalji} noValidate>
           <fieldset disabled={salje} className="staza-komentar-forma">
@@ -210,6 +211,7 @@ export default function TrailComments({ trailId }) {
           )}
         </>
       )}
+      </div>
     </section>
   );
 }

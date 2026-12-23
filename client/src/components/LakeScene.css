@@ -1,0 +1,28 @@
+.jezero { position: relative; height: clamp(340px, 50svh, 560px); margin-top: -7.5rem; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); overflow: hidden; isolation: isolate; color: #fff; background: linear-gradient(var(--n1), var(--n2) 40%, var(--n3) 72%); }
+.jezero > svg, .jezero-nebo { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+.doba-jutro { --n1: #2f5870; --n2: #8fa3a4; --n3: #f6cfa4; --p1: #8c98a0; --p2: #546d72; --p3: #16302f; --v: #7d9599; --t: #fff0d0; }
+.doba-dan { --n1: #1f5f86; --n2: #5d9cbb; --n3: #cfe6ec; --p1: #7fa0ae; --p2: #48727a; --p3: #173a35; --v: #4d8ba3; --t: #fffbe6; }
+.doba-vece { --n1: #1d2446; --n2: #8d4f6d; --n3: #f3a274; --p1: #7a5b78; --p2: #46405f; --p3: #17192d; --v: #83587a; --t: #ffe2b0; }
+.doba-noc { --n1: #050b18; --n2: #14263c; --n3: #3a5268; --p1: #2c4458; --p2: #182c3d; --p3: #07131b; --v: #1d3448; --t: #f1ecdd; }
+.j-daleko { fill: var(--p1); } .j-blize { fill: var(--p2); } .j-obala { fill: var(--p3); } .j-voda { fill: var(--v); } .j-telo { fill: var(--t); }
+.j-talasi { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; opacity: 0.4; }
+.j-camac { fill: #0a1518; transform: translate(62%, 392px); }
+.j-camac path:nth-child(2) { fill: none; stroke: #0a1518; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.jezero-oblak { position: absolute; top: 26%; left: 8%; width: 34%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.35), transparent); }
+.jezero-oblak + .jezero-oblak { top: 38%; left: 56%; width: 44%; }
+.doba-noc .jezero-oblak { opacity: 0.3; }
+.jezero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(100deg, rgba(6, 18, 26, 0.5), transparent 55%), linear-gradient(rgba(6, 18, 26, 0.3), transparent 35%); }
+.jezero-tekst { position: absolute; left: var(--rub); right: var(--rub); top: 6.2rem; }
+.jezero-tekst p { margin: 0 0 0.35rem; font-size: 1.15rem; }
+.jezero-tekst h1 { margin: 0; }
+@media (max-width: 760px) { .j-camac { transform: translate(40%, 392px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .jezero-oblak { animation: oblak 70s ease-in-out infinite alternate; }
+  .jezero-oblak + .jezero-oblak { animation-duration: 95s; animation-direction: alternate-reverse; }
+  @keyframes oblak { from { transform: translateX(-25%); } to { transform: translateX(45%); } }
+  .j-camac { animation: camac 80s linear infinite alternate; }
+  @keyframes camac { from { transform: translate(30%, 392px); } to { transform: translate(88%, 392px); } }
+  .j-talasi { animation: talasi 7s ease-in-out infinite alternate; }
+  @keyframes talasi { from { transform: translateX(-14px); opacity: 0.22; } to { transform: translateX(14px); opacity: 0.45; } }
+}

@@ -27,14 +27,17 @@ export default function TrailActions({ staza, onChange }) {
 
   if (!user)
     return (
-      <p>
-        <Link to="/login">Prijavite se</Link> da ocenite stazu ili je dodate u omiljene.
+      <p className="staza-odeljak staza-samo-tekst">
+        <span>
+          <Link to="/login">Prijavite se</Link> da ocenite stazu ili je dodate u omiljene.
+        </span>
       </p>
     );
   const moje = user.id === staza.author_id;
   return (
-    <section className="card staza-odeljak">
+    <section className="staza-odeljak">
       <h2>Vaš izbor</h2>
+      <div>
       {hasRole("AUTOR", "PLANINAR") &&
         (moje ? (
           <p className="staza-sporedno">Ne možete oceniti svoju stazu.</p>
@@ -80,6 +83,7 @@ export default function TrailActions({ staza, onChange }) {
           {greska}
         </p>
       )}
+      </div>
     </section>
   );
 }

@@ -1,0 +1,19 @@
+.nalog { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; margin-block: -7.5rem -8rem; }
+.nalog-slika { position: sticky; top: 0; height: 100svh; order: 2; overflow: hidden; animation: nalog-otvaranje 1.3s var(--oba) both; }
+@keyframes nalog-otvaranje { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.nalog-slika img { width: 100%; height: 100%; object-fit: cover; animation: nalog-zum 2s var(--izlaz) both; }
+@keyframes nalog-zum { from { transform: scale(1.3); } }
+.nalog-forma { align-self: center; width: 100%; max-width: 38rem; justify-self: center; padding: 8rem var(--rub) 8rem; animation: podizanje 1s 0.25s var(--izlaz) both; }
+.nalog-forma h1 { font-size: clamp(2.8rem, 6vw, 5rem); margin-bottom: 2.5rem; }
+.nalog-forma .sirok { width: 100%; min-height: 54px; margin-top: 0.5rem; }
+.nalog-forma .ispod-forme { margin: 1.5rem 0 0; }
+/* linkovi za nalog su iznad fotografije */
+.navbar:has(~ .container .nalog) .navbar-desno { color: #fff; }
+.navbar:has(~ .container .nalog)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto 50%; height: 8rem; background: linear-gradient(rgba(8, 14, 12, 0.6), transparent); }
+@media (max-width: 860px) {
+  .nalog { grid-template-columns: minmax(0, 1fr); }
+  .nalog-slika { position: relative; order: 0; height: 38svh; }
+  .nalog-forma { padding-top: 2.5rem; }
+  .navbar:has(~ .container .nalog) { color: #fff; }
+  .navbar:has(~ .container .nalog)::before { left: 0; }
+}

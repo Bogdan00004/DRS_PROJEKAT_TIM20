@@ -1,0 +1,4 @@
+.izgubljeni { position: relative; display: grid; align-content: end; min-height: 100svh; margin-block: -7.5rem -8rem; padding: 8rem var(--rub); color: #fff; background: #1c2422; overflow: hidden; }
+.izgubljeni img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); animation: nalog-zum 3s var(--izlaz) both; }
+.izgubljeni > :not(img) { position: relative; }
+.navbar:has(~ .container .izgubljeni) { color: #fff; }

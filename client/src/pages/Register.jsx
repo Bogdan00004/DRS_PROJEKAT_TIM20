@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../api/auth";
+import AuthLayout from "../components/AuthLayout";
+import CountryField from "../components/CountryField";
 import FormField from "../components/FormField";
 import { greskePolja, porukaGreske } from "../utils/format";
 import * as v from "../utils/validators";
@@ -62,7 +64,7 @@ export default function Register() {
   );
 
   return (
-    <section className="registracija card">
+    <AuthLayout slika="registracija" className="registracija">
       <h1>Registracija</h1>
       {greska && <div className="poruka-greske">{greska}</div>}
 
@@ -90,7 +92,7 @@ export default function Register() {
             ),
           })}
         </div>
-        {polje("drzava", "Država", { autoComplete: "country-name", maxLength: 60 })}
+        <CountryField value={podaci.drzava} onChange={promena} error={greske.drzava} />
         <div className="red-ulica">
           {polje("ulica", "Ulica", { autoComplete: "address-line1", maxLength: 100 })}
           {polje("broj", "Broj", { maxLength: 10 })}
@@ -104,6 +106,6 @@ export default function Register() {
       <p className="ispod-forme">
         Već imate nalog? <Link to="/login">Prijavite se</Link>
       </p>
-    </section>
+    </AuthLayout>
   );
 }

@@ -1,0 +1,7 @@
+.izvori-uvod { max-width: 34em; margin: 0 0 3rem; color: var(--boja-tekst-sporedni); }
+.izvori { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 2rem 1.25rem; margin: 0 0 var(--razmak); padding: 0; list-style: none; }
+.izvori li { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; overflow-wrap: anywhere; }
+.izvori img { width: 100%; aspect-ratio: 3 / 2; margin-bottom: 0.5rem; object-fit: cover; border-radius: var(--radijus); background: var(--boja-siva); }
+.izvori span { color: var(--boja-tekst-sporedni); font-size: 0.95rem; }
+.izvori-spisak { padding: 0; list-style: none; }
+.izvori-spisak li { margin-bottom: 0.6rem; }
