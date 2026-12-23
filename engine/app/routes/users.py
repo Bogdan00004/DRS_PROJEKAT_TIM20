@@ -7,6 +7,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from app.extensions import db, socketio
 from app.models.role_request import RoleRequest
 from app.models.user import User
+from app.models.trail import Favorite, Trail
+from app.schemas.social import PageSchema
+from app.services.trail_queries import prikazi_staze
 from app.schemas.role_request import RoleRequestSchema
 from app.schemas.user import UpdateProfileSchema, UserSchema
 from app.sockets.events import SOBA_ADMINA
@@ -148,3 +151,16 @@ def get_role_request():
     if zahtev is None:
         return {"error": "Nemate nijedan zahtev", "details": {}}, 404
     return RoleRequestSchema().dump(zahtev)
+
+
+@users_bp.get("/me/favorites")
+@login_required
+def list_favorites():
+    podaci = PageSchema().load(request.args.to_dict())
+    upit = (db.select(Trail).join(Favorite, Favorite.trail_id == Trail.id)
+            .where(Favorite.user_id == current_user().id)
+            .options(db.joinedload(Trail.author))
+            .order_by(Trail.created_at.desc(), Trail.id.desc()))
+    strana = db.paginate(upit, **podaci, error_out=False)
+    return {"items": prikazi_staze(strana.items), "total": strana.total,
+            "page": strana.page, "pages": strana.pages}

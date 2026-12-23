@@ -1,11 +1,15 @@
 from flask import Blueprint, abort, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
+from sqlalchemy.dialects.postgresql import insert
 
 from app.extensions import db
 from app.models.trail import Comment, Favorite, Rating, TEZINE, TIPOVI_STAZA, Trail, TrailStep
-from app.schemas.trail import TrailFilterSchema, TrailInputSchema, TrailSchema, TrailSummarySchema
+from app.schemas.trail import TrailFilterSchema, TrailInputSchema
+from app.schemas.social import CommentInputSchema, CommentSchema, PageSchema, RatingInputSchema
+from app.services.emails import posalji_imejl
 from app.services.trail_cache import osvezi_kes_staza
-from app.utils.decorators import current_user, role_required
+from app.services.trail_queries import prikazi_staze
+from app.utils.decorators import current_user, login_required, role_required
 from app.utils.upload import delete_image, save_image
 
 trails_bp = Blueprint("trails", __name__)
@@ -23,40 +27,6 @@ def _moja_staza(trail_id):
     if staza.author_id != current_user().id:
         abort(403, "Samo autor staze može da je menja ili briše")
     return staza
-
-
-def _prikaz(staze, detalji=False, user_id=None):
-    sema = TrailSchema if detalji else TrailSummarySchema
-    items = sema(many=True).dump(staze)
-    if not items:
-        return items
-    ids = [s.id for s in staze]
-    # Odvojeni zbirni upiti: spajanje ocena i omiljenih bi umnozilo redove.
-    ocene = {
-        tid: (float(prosek), moja)
-        for tid, prosek, moja in db.session.execute(
-            db.select(
-                Rating.trail_id, db.func.avg(Rating.ocena),
-                db.func.max(db.case((Rating.user_id == user_id, Rating.ocena), else_=None)),
-            ).where(Rating.trail_id.in_(ids)).group_by(Rating.trail_id)
-        )
-    }
-    omiljene = {
-        tid: (broj, bool(moja))
-        for tid, broj, moja in db.session.execute(
-            db.select(
-                Favorite.trail_id, db.func.count(),
-                db.func.max(db.case((Favorite.user_id == user_id, 1), else_=0)),
-            ).where(Favorite.trail_id.in_(ids)).group_by(Favorite.trail_id)
-        )
-    }
-    for item in items:
-        prosek, moja_ocena = ocene.get(item["id"], (None, None))
-        broj, omiljena = omiljene.get(item["id"], (0, False))
-        item.update(prosecna_ocena=prosek, broj_omiljenih=broj)
-        if detalji:
-            item.update(moja_ocena=moja_ocena, omiljena=omiljena)
-    return items
 
 
 def _upisi(staza, podaci):
@@ -92,7 +62,7 @@ def list_trails():
         page=filteri["page"], per_page=filteri["per_page"], error_out=False,
     )
     return {
-        "items": _prikaz(strana.items), "total": strana.total,
+        "items": prikazi_staze(strana.items), "total": strana.total,
         "page": strana.page, "pages": strana.pages,
     }
 
@@ -103,7 +73,7 @@ def get_trail(trail_id):
     staza = _staza(trail_id)
     identity = get_jwt_identity()
     user_id = int(identity) if identity is not None else None
-    return _prikaz([staza], detalji=True, user_id=user_id)[0]
+    return prikazi_staze([staza], detalji=True, user_id=user_id)[0]
 
 
 @trails_bp.post("")
@@ -115,7 +85,7 @@ def create_trail():
     db.session.add(staza)
     db.session.commit()
     osvezi_kes_staza()
-    return _prikaz([staza], detalji=True, user_id=current_user().id)[0], 201
+    return prikazi_staze([staza], detalji=True, user_id=current_user().id)[0], 201
 
 
 @trails_bp.put("/<int:trail_id>")
@@ -128,7 +98,7 @@ def update_trail(trail_id):
     db.session.commit()
     koordinate_promenjene = stare != (staza.vrh_lat, staza.vrh_lon)
     osvezi_kes_staza(stare if koordinate_promenjene else None)
-    return _prikaz([staza], detalji=True, user_id=current_user().id)[0]
+    return prikazi_staze([staza], detalji=True, user_id=current_user().id)[0]
 
 
 @trails_bp.delete("/<int:trail_id>")
@@ -161,4 +131,76 @@ def upload_trail_image(trail_id):
         raise
     delete_image(stara)
     osvezi_kes_staza()
-    return _prikaz([staza], detalji=True, user_id=current_user().id)[0]
+    return prikazi_staze([staza], detalji=True, user_id=current_user().id)[0]
+
+
+@trails_bp.put("/<int:trail_id>/rating")
+@role_required("AUTOR", "PLANINAR")
+def rate_trail(trail_id):
+    staza = _staza(trail_id)
+    user = current_user()
+    if staza.author_id == user.id:
+        abort(403, "Ne možete oceniti svoju stazu")
+    podaci = RatingInputSchema().load(request.get_json(silent=True))
+    upit = insert(Rating).values(user_id=user.id, trail_id=staza.id, ocena=podaci["value"])
+    db.session.execute(upit.on_conflict_do_update(
+        index_elements=["user_id", "trail_id"], set_={"ocena": podaci["value"]},
+    ))
+    db.session.commit()
+    osvezi_kes_staza()
+    return prikazi_staze([staza], detalji=True, user_id=user.id)[0]
+
+
+@trails_bp.route("/<int:trail_id>/favorite", methods=["POST", "DELETE"])
+@login_required
+def favorite_trail(trail_id):
+    staza = _staza(trail_id)
+    user_id = current_user().id
+    if request.method == "POST":
+        db.session.execute(insert(Favorite).values(user_id=user_id, trail_id=staza.id)
+                           .on_conflict_do_nothing(index_elements=["user_id", "trail_id"]))
+    else:
+        db.session.execute(db.delete(Favorite).where(
+            Favorite.user_id == user_id, Favorite.trail_id == staza.id,
+        ))
+    db.session.commit()
+    osvezi_kes_staza()
+    return prikazi_staze([staza], detalji=True, user_id=user_id)[0]
+
+
+@trails_bp.get("/<int:trail_id>/comments")
+def list_comments(trail_id):
+    _staza(trail_id)
+    podaci = PageSchema().load(request.args.to_dict())
+    upit = (db.select(Comment).where(Comment.trail_id == trail_id)
+            .options(db.joinedload(Comment.user))
+            .order_by(Comment.created_at.desc(), Comment.id.desc()))
+    strana = db.paginate(upit, **podaci, error_out=False)
+    return {
+        "items": CommentSchema(many=True).dump(strana.items), "total": strana.total,
+        "page": strana.page, "pages": strana.pages,
+    }
+
+
+@trails_bp.post("/<int:trail_id>/comments")
+@role_required("AUTOR", "PLANINAR")
+def create_comment(trail_id):
+    staza = _staza(trail_id)
+    user = current_user()
+    podaci = CommentInputSchema().load(request.form.to_dict())
+    fajl = request.files.get("slika")
+    nova = save_image(fajl, "comments") if fajl and fajl.filename else None
+    komentar = Comment(trail_id=staza.id, user_id=user.id, slika_url=nova, **podaci)
+    db.session.add(komentar)
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        delete_image(nova)
+        raise
+    posalji_imejl(
+        staza.author.email, "DRS planinarenje: novi komentar na vašoj stazi",
+        f"{user.ime} {user.prezime} je ostavio komentar na stazu {staza.naziv}.\n\n"
+        f"{komentar.naslov}\n\n{komentar.tekst}",
+    )
+    return CommentSchema().dump(komentar), 201

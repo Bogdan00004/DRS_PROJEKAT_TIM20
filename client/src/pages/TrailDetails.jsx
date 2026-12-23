@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { deleteTrail, getTrail } from "../api/trails";
 import Modal from "../components/Modal";
 import TrailImage from "../components/TrailImage";
+import TrailActions from "../components/TrailActions";
+import TrailComments from "../components/TrailComments";
 import { useAuth } from "../context/AuthContext";
 import { formatDatum, imgUrl, porukaGreske } from "../utils/format";
 import { formatOcena, formatTrajanje, OZNAKE, TEZINE, TIPOVI } from "../utils/trails";
@@ -164,6 +166,8 @@ export default function TrailDetails() {
         </ol>
       </section>
       {/* Ovde se dodaju WeatherWidget, TrailLogs i FollowButton sa trailId={staza.id}. */}
+      <TrailActions key={`${staza.id}:${user?.id || "gost"}`} staza={staza} onChange={setStaza} />
+      <TrailComments key={staza.id} trailId={staza.id} />
       <Modal
         open={potvrda}
         title="Brisanje staze"

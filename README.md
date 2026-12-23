@@ -122,7 +122,31 @@ Kada budu dodati `cache_service.invalidate_trail_caches()` i
 `weather_service.invalidate_weather(lat, lon)`, koriste se te funkcije.
 Do tada se brišu dogovoreni Redis ključevi direktno.
 
-API za ocene, omiljene i komentare dolazi u sledećoj izmeni.
+### Ocene, omiljene, komentari i autori
+
+| Metod | Ruta | Namena |
+|---|---|---|
+| PUT | `/api/trails/<id>/rating` | JSON `{"value": 1}` do 5; sledeći poziv menja postojeću ocenu |
+| POST / DELETE | `/api/trails/<id>/favorite` | Dodavanje ili uklanjanje staze iz omiljenih |
+| GET | `/api/users/me/favorites` | Omiljene prijavljenog korisnika, sa paginacijom |
+| GET | `/api/trails/<id>/comments` | Javni komentari, najnoviji prvi, sa paginacijom |
+| POST | `/api/trails/<id>/comments` | `multipart/form-data`: `naslov`, `tekst`, opciono `slika` |
+| GET | `/api/authors/<id>` | Javni profil autora, statistika i paginirana lista njegovih staza |
+
+Ocene i komentare ostavljaju PLANINAR i AUTOR; autor ne može da oceni sopstvenu stazu.
+Jedan korisnik ima najviše jednu ocenu i jedan zapis omiljene za istu stazu.
+Promene ocena i omiljenih, kao i brisanje naloga kod admina, invalidiraju keš top lista.
+Javni podaci autora i komentatora ne sadrže imejl, adresu ni druge privatne podatke.
+
+Komentar se prvo sačuva, pa `posalji_imejl()` preda poruku Mladenovom
+`app.services.queue.enqueue_email()`. Dok taj servis ne postoji, poruka se ispisuje u
+konzolu, kao i kod odluke admina o ulozi. Greška u redu ne poništava sačuvan komentar.
+
+Profil računa prosek svih pojedinačnih ocena na autorovim stazama.
+Najviši osvojeni vrh se određuje isključivo iz `TrailLog` zapisa autora, uključujući
+prelaske tuđih staza. Dok Bogdan ne doda i registruje `TrailLog` u `app.models`,
+API vraća `dnevnik_dostupan: false`, a UI prikazuje da podatak nije dostupan.
+Kada model postoji, autor bez prelazaka dobija `najvisi_vrh: null`.
 
 ### Stranice staza
 
@@ -134,6 +158,16 @@ API za ocene, omiljene i komentare dolazi u sledećoj izmeni.
   uklanjanjem i promenom redosleda deonica. Sati i minuti se šalju kao ukupan broj minuta.
 - Slika je JPG ili PNG do 2 MB. Ako podaci prođu, a slika ne, ponovni pokušaj ažurira
   već napravljenu stazu. Pri izmeni se postojeća slika čuva ako nije izabrana nova.
+- Na detaljima su ocenjivanje zvezdicama, omiljene i komentari. Omiljene su i na
+  korisničkom profilu. Klik na ime autora otvara njegov javni profil.
+
+### Testne staze
+
+`python seed.py` dodaje 10 staza na četiri masiva, ocene, omiljene i komentare.
+Prve dve staze imaju iste koordinate Midžora, za proveru zajedničkog keša prognoze.
+Podaci su za demonstraciju, sa približnim koordinatama i lokalnim testnim slikama.
+Ponovno pokretanje ne pravi duplikate i ne menja postojeće podatke staze ili ocene.
+Seed ne šalje imejlove i ne pravi prelaske, koji pripadaju Bogdanovom delu.
 
 Provera klijenta, iz foldera `client`:
 

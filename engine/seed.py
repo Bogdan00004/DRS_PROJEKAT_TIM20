@@ -13,6 +13,8 @@ from app import create_app
 from app.extensions import db
 from app.models import RoleRequest, User
 from app.models.user import sada
+from app.services.trail_cache import osvezi_kes_staza
+from seed_trails import seed_social, seed_trails
 
 # ime, prezime, email, lozinka, uloga, pol, datum rodjenja, ulica, broj
 KORISNICI = [
@@ -86,7 +88,9 @@ def main():
     app = create_app(za_worker=True)
     with app.app_context():
         seed_users()
-        # seed_trails(), ... dodaju se ovde
+        staze = seed_trails()
+        seed_social(staze)
+        osvezi_kes_staza()
 
 
 if __name__ == "__main__":

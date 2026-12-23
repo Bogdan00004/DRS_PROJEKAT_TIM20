@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { sendRoleRequest, updateMe, uploadAvatar } from "../api/users";
 import FormField from "../components/FormField";
+import FavoriteTrails from "../components/FavoriteTrails";
 import { useAuth } from "../context/AuthContext";
 import { formatDatum, greskePolja, imgUrl, nazivUloge, porukaGreske } from "../utils/format";
 import * as v from "../utils/validators";
@@ -280,6 +281,7 @@ export default function Profile() {
           </button>
         </form>
       </div>
+      <FavoriteTrails key={user.id} />
     </section>
   );
 }

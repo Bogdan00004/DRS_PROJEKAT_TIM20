@@ -246,6 +246,126 @@
   border-radius: var(--radijus);
 }
 
+.staza-ocenjivanje,
+.staza-komentar-forma {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+  min-width: 0;
+}
+.staza-ocenjivanje legend {
+  padding: 0;
+  font-weight: 600;
+}
+.staza-zvezdica {
+  border: 0;
+  background: transparent;
+  color: #69766d;
+  font-size: 2.2rem;
+  padding: 0.15rem 0.35rem;
+  cursor: pointer;
+}
+.staza-zvezdica.izabrana {
+  color: #9b6a04;
+}
+.staza-zvezdica:hover,
+.staza-zvezdica:focus-visible {
+  color: #815702;
+  outline: 2px solid var(--boja-primarna);
+  border-radius: 4px;
+}
+.staza-zvezdica:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.staza-komentari textarea,
+.staza-komentari input {
+  min-width: 0;
+  width: 100%;
+}
+.staza-komentari textarea {
+  resize: vertical;
+}
+.staza-komentar {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--boja-ivica);
+}
+.staza-komentar header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.staza-komentar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.staza-komentar h3 {
+  margin: 0.6rem 0;
+  overflow-wrap: anywhere;
+}
+.staza-komentar-slika {
+  max-width: 420px;
+  height: 220px;
+  border-radius: var(--radijus);
+}
+.staza-omiljene {
+  margin-top: 2rem;
+}
+.staza-omiljena {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.staza-omiljena .staza-kartica {
+  flex: 1;
+}
+.staza-autor-zaglavlje {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+.staza-autor-zaglavlje img {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.staza-autor-zaglavlje h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.staza-statistika {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.staza-statistika dt {
+  color: var(--boja-tekst-sporedni);
+}
+.staza-statistika dd {
+  margin: 0.5rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .staza-statistika {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .staza-autor-zaglavlje {
+    align-items: flex-start;
+  }
+  .staza-autor-zaglavlje img {
+    width: 64px;
+    height: 64px;
+  }
+}
+
 @media (max-width: 900px) {
   .staze-mreza {
     grid-template-columns: repeat(2, minmax(0, 1fr));

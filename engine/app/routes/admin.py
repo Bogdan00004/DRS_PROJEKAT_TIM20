@@ -4,6 +4,7 @@ from flask import Blueprint, current_app, request
 from app.extensions import db, socketio
 from app.models.role_request import STATUSI, RoleRequest
 from app.models.user import ULOGE, User, sada
+from app.models.trail import Comment, Trail
 from app.schemas.role_request import RejectSchema, RoleRequestSchema
 from app.schemas.user import UserSchema
 from app.services.emails import (
@@ -16,6 +17,7 @@ from app.services.emails import (
 from app.sockets.events import soba_korisnika
 from app.utils.decorators import current_user, role_required
 from app.utils.upload import delete_image
+from app.services.trail_cache import osvezi_kes_staza
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -75,14 +77,20 @@ def delete_user(user_id):
         return _greska("Ne možete obrisati drugog administratora", 403)
 
     slika = user.slika_url
+    staze = db.select(Trail.id).where(Trail.author_id == user.id)
+    slike = [slika, *db.session.scalars(db.select(Trail.slika_url).where(Trail.author_id == user.id)),
+             *db.session.scalars(db.select(Comment.slika_url).where(
+                 db.or_(Comment.user_id == user.id, Comment.trail_id.in_(staze)),
+             ))]
     # sve tabele sa FK ka users imaju ondelete="CASCADE" (O18): baza brise i
     # zahteve, staze, ocene, komentare, prelaske, pracenja i obavestenja korisnika.
     # DELETE ide direktno u bazu (ne preko ORM relacija), pa radi i ako neka relacija
     # nema passive_deletes=True
     db.session.execute(db.delete(User).where(User.id == user.id))
     db.session.commit()
-    delete_image(slika)
-    # TODO (Mladen): kad postoji invalidate_trail_caches(), pozvati je ovde (top liste)
+    for slika in slike:
+        delete_image(slika)
+    osvezi_kes_staza()
     return "", 204
 
 

@@ -70,6 +70,7 @@ def _registruj_blueprintove(app):
     from app.routes.uploads import uploads_bp
     from app.routes.users import users_bp
     from app.routes.trails import trails_bp
+    from app.routes.authors import authors_bp
 
     # Svaki clan tima dodaje svoj blueprint u ovu listu.
     blueprints = [
@@ -79,6 +80,7 @@ def _registruj_blueprintove(app):
         (admin_bp, "/api/admin"),
         (uploads_bp, "/uploads"),
         (trails_bp, "/api/trails"),
+        (authors_bp, "/api/authors"),
     ]
     for bp, prefix in blueprints:
         app.register_blueprint(bp, url_prefix=prefix)

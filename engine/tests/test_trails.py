@@ -13,7 +13,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 
 
-class TrailsTest(unittest.TestCase):
+class TrailTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         database_url = os.getenv("TEST_DATABASE_URL")
@@ -112,6 +112,8 @@ class TrailsTest(unittest.TestCase):
         self.redis.setex(kljuc, 600, "test")
         self.addCleanup(self.redis.delete, kljuc)
 
+
+class TrailsTest(TrailTestCase):
     def test_javna_lista_i_nepostojeca_staza(self):
         self.assertEqual(self.client.get("/api/trails").json["total"], 0)
         self.assertEqual(self.client.get("/api/trails/999999").status_code, 404)

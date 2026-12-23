@@ -36,7 +36,10 @@ export default function TrailCard({ staza }) {
           <span className="staza-sporedno">· Omiljena: {staza.broj_omiljenih}</span>
         </p>
         <p className="staza-sporedno">
-          Autor: {staza.author.ime} {staza.author.prezime}
+          Autor:{" "}
+          <Link to={`/authors/${staza.author.id}`}>
+            {staza.author.ime} {staza.author.prezime}
+          </Link>
         </p>
       </div>
     </article>
